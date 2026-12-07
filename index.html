@@ -471,7 +471,6 @@ function folderUrl(f) {
 
 /* ============ archive calls ============ */
 function buildParams(g, hole) {
-  const F = FILTERS[S.pick.filter] || FILTERS.leaky;
   const E = ERAS.find(e => e.id === S.pick.era) || ERAS[0];
   const p = new URLSearchParams();
   p.set('url', hole);
@@ -480,42 +479,94 @@ function buildParams(g, hole) {
   if (E.from) p.set('from', E.from);
   if (E.to) p.set('to', E.to);
   p.append('filter', 'statuscode:200');
-  if (F.re) p.append('filter', 'urlkey:' + F.re);
-  if (F.not) p.append('filter', '!urlkey:' + F.not);
-  const w = (S.urlword || '').trim().toLowerCase();
-  if (w) p.append('filter', 'urlkey:.*' + escRe(w) + '.*');
   return p;
 }
-function cdxUrl(p, asJson) {
+/* The FILES type and URL word are checked here, in the page, not by the archive.
+   A pattern filter sent to the archive makes its index scan a whole site before it
+   answers, which times out on big sites. Plain pages of the index come back fast. */
+function fileMatcher() {
+  const F = FILTERS[S.pick.filter] || FILTERS.leaky;
+  const yes = F.re ? new RegExp('^(?:' + F.re + ')$', 'i') : null;
+  const no = F.not ? new RegExp('^(?:' + F.not + ')$', 'i') : null;
+  const w = (S.urlword || '').trim().toLowerCase();
+  return orig => {
+    const k = cleanPath(String(orig || '')).toLowerCase();
+    return (!yes || yes.test(k)) && (!no || !no.test(k)) && (!w || k.includes(w));
+  };
+}
+function cdxUrl(p, asJson, resume, size) {
   const q = new URLSearchParams(p);
   q.set('fl', 'timestamp,original,mimetype,length');
   q.set('collapse', 'urlkey');
-  if (asJson) q.set('output', 'json');
+  if (asJson) {
+    q.set('output', 'json');
+    if (size) q.set('limit', String(size));
+    q.set('showResumeKey', 'true');
+    if (resume) q.set('resumeKey', resume);
+  }
   return 'https://web.archive.org/cdx/search/cdx?' + q.toString();
 }
 function softError(msg) { const e = new Error(msg); e.soft = true; return e; }
 const isTimeout = e => e && (e.name === 'TimeoutError' || e.name === 'AbortError');
 
-async function apiDig(p) {
-  try {
-    const r = await fetch('/api/dig?' + p.toString(), { signal: withTimeout(62000) });
-    if ((r.headers.get('content-type') || '').includes('application/json')) {
-      const j = await r.json();
-      if (!r.ok) throw softError(j.error || ('Search failed (' + r.status + ')'));
-      return j.rows || [];
-    }
-  } catch (e) {
-    if (e.soft) throw e;
-    if (isTimeout(e)) throw softError('The archive index took too long. Try again or pick a smaller target.');
-  }
+/* one page of the index, straight from the archive */
+async function cdxPage(p, resume, size) {
   let r;
-  try { r = await fetch(cdxUrl(p, true), { signal: withTimeout(62000) }); }
-  catch (e) { throw softError(isTimeout(e) ? 'The archive index took too long.' : 'Couldn’t reach the archive from this page.'); }
-  if (!r.ok) throw softError('The archive index answered ' + r.status + '.');
-  const t = await r.text();
-  if (!t.trim()) return [];
-  const rows = JSON.parse(t);
-  return Array.isArray(rows) ? rows.slice(1) : [];
+  try { r = await fetch(cdxUrl(p, true, resume, size), { signal: withTimeout(30000) }); }
+  catch (e) {
+    const err = softError(isTimeout(e) ? 'The archive index took too long. It may be busy: HUNT again, narrow the years, or pick a smaller target.'
+                                       : 'Couldn’t reach the archive. web.archive.org may be down or blocked on this network.');
+    err.net = !isTimeout(e);
+    throw err;
+  }
+  if (r.status === 429) throw softError('The archive says slow down (429). Wait a minute, then HUNT again.');
+  if (!r.ok) throw softError('The archive index answered ' + r.status + '.' + (r.status >= 500 ? ' It may be busy or down. Try again shortly.' : ''));
+  const t = (await r.text()).trim();
+  if (!t) return { rows: [], next: '' };
+  let rows;
+  try { rows = JSON.parse(t); } catch (e) { throw softError('The archive sent back something unreadable. Try again shortly.'); }
+  if (!Array.isArray(rows)) return { rows: [], next: '' };
+  rows = rows.slice(1);                                   // drop the header row
+  let next = '';
+  const gap = rows.findIndex(x => Array.isArray(x) && x.length === 0);
+  if (gap >= 0) { next = String((rows[gap + 1] || [])[0] || ''); rows = rows.slice(0, gap); }
+  return { rows, next };
+}
+/* the site's own relay, if it has one (the Netlify copy did); only used when the page can't reach the archive itself */
+async function relayPage(p) {
+  const q = new URLSearchParams(p); q.set('limit', '1500');
+  let r;
+  try { r = await fetch('/api/dig?' + q.toString(), { signal: withTimeout(28000) }); } catch (e) { return null; }
+  if (!(r.headers.get('content-type') || '').includes('application/json')) return null;
+  try { const j = await r.json(); return r.ok && Array.isArray(j.rows) ? j.rows : null; } catch (e) { return null; }
+}
+let digCut = 0;   // how many index entries were looked at when the search stopped early
+async function apiDig(p) {
+  const want = +p.get('limit') || 500;
+  const small = want < 500;
+  const size = small ? 1500 : 3000, maxPages = small ? 2 : 4;
+  const keep = fileMatcher();
+  const out = [], started = Date.now();
+  digCut = 0;
+  const take = rows => { for (const r of rows) { if (Array.isArray(r) && r.length >= 2 && keep(r[1])) out.push(r); if (out.length >= want) break; } };
+  let next = '', pages = 0;
+  while (true) {
+    let page;
+    try { page = await cdxPage(p, next, size); }
+    catch (e) {
+      if (pages === 0 && e.net) { const rows = await relayPage(p); if (rows) { take(rows); return out; } }
+      if (out.length) break;                              // keep what earlier pages found
+      throw e;
+    }
+    pages++;
+    take(page.rows);
+    next = page.next;
+    if (out.length >= want || !next || stopFlag) break;
+    if (pages >= maxPages || Date.now() - started > 45000) { digCut = pages * size; break; }
+    setStatus(`Searching the index at ${p.get('url')} … page ${pages + 1} · ${out.length} matching so far`, 'work');
+    await sleep(400);
+  }
+  return out;
 }
 function b64ToBytes(b64) { const bin = atob(b64); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
 async function apiPeek(f) {
@@ -776,6 +827,7 @@ async function hunt() {
     if (err) setStatus(err.message || 'Search failed.', 'err', { raw: true });
     else if (stopFlag) idleStatus();
     else setStatus(g.rand ? `Came up empty ${tries} times. Hit HUNT for new corners, or switch FILES to Text & logs or Everything.`
+                          : digCut ? `No matches in the first ${digCut.toLocaleString()} files indexed at ${g.base}. Add a folder to the target, pick a year range, or try Everything.`
                           : `No matching files saved at ${g.base}. Try Everything, Any year, or clear the URL word.`, 'err', { raw: true });
     return;
   }
