@@ -171,7 +171,8 @@ details.quiet[open] summary::after{content:"−"}
 /* bottom bar */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:16px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(11,10,9,0),rgba(11,10,9,.9) 40%)}
 .bar .wrap{display:flex;gap:10px;padding:0}
-.go{flex:1;display:flex;align-items:center;justify-content:space-between;min-height:62px;padding:0 10px 0 26px;border:0;border-radius:999px;background:var(--ink);color:#0b0a09;cursor:pointer;box-shadow:0 18px 40px -14px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.06);transition:transform .15s var(--ease),background .25s}
+.go{flex:1;text-align:left;display:flex;align-items:center;justify-content:space-between;min-height:62px;padding:0 10px 0 26px;border:0;border-radius:999px;background:var(--ink);color:#0b0a09;cursor:pointer;box-shadow:0 18px 40px -14px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.06);transition:transform .15s var(--ease),background .25s}
+.status{scroll-margin-top:90px}
 .go:active{transform:scale(.98)}
 .go b{font:italic 400 30px/1 var(--serif)}
 .go small{display:block;font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#5b554c;margin-top:4px;text-align:left}
@@ -1102,6 +1103,7 @@ async function hunt() {
   if (wait > 0) await sleep(wait);
   busy = true; stopFlag = false; rateLimited = false; setBar();
   finds = []; queue = []; renderLists();
+  try { $('#status').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
   const tries = g.rand ? 4 : 1;
   let rows = [], err = null, hole = '';
   for (let i = 0; i < tries && !stopFlag; i++) {
