@@ -3,302 +3,478 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07060d">
-<title>DIGSITE · early-web document hunter</title>
+<meta name="theme-color" content="#0b0a09">
+<meta name="color-scheme" content="dark">
+<title>Digsite · the early-web dossier</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0a09'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%23ede7db' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23ff5b3a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#07060d; --panel:#110f1c; --panel2:#191628; --line:#2a2540;
-  --ink:#f1ecff; --dim:#9c95ba; --faint:#5f5880;
-  --pink:#ff3ea5; --cyan:#29f0ff; --lime:#c6ff3d; --amber:#ffb000; --violet:#a77bff; --red:#ff4b4b; --gold:#ffd36e;
-  --display:"VT323", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --mono:ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --bg:#0b0a09; --s1:#131210; --s2:#1a1815; --s3:#221f1b;
+  --line:rgba(236,230,218,.08); --line2:rgba(236,230,218,.15); --line3:rgba(236,230,218,.28);
+  --ink:#ede7db; --ink2:#b5ad9f; --ink3:#7f786c; --ink4:#57514a;
+  --red:#ff5b3a; --ochre:#e0a94a; --steel:#8fa9cc; --mauve:#bd97cf; --sage:#93bb9c; --brass:#cdb56f; --rose:#e895b6;
+  --ai:#a8c7ff;
+  --serif:"Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --sans:"Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono:"Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r:18px; --r2:12px;
+  --ease:cubic-bezier(.2,.7,.2,1);
 }
 *{box-sizing:border-box}
 html,body{margin:0;overflow-x:hidden}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 body{
-  background:
-    radial-gradient(900px 520px at 85% -8%, #2b0d1f 0%, transparent 62%),
-    radial-gradient(800px 480px at -15% 105%, #08303a 0%, transparent 60%),
-    var(--bg);
-  background-attachment:fixed;
-  color:var(--ink); font:14.5px/1.45 var(--mono);
-  min-height:100vh; -webkit-text-size-adjust:100%;
-  padding-bottom:calc(100px + env(safe-area-inset-bottom));
+  background:var(--bg); color:var(--ink);
+  font:15px/1.5 var(--sans); letter-spacing:-.005em;
+  min-height:100vh; padding-bottom:calc(112px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;
 }
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;
-  background:repeating-linear-gradient(0deg, rgba(255,255,255,.026) 0 1px, transparent 1px 3px)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(1100px 600px at 110% -10%, rgba(255,91,58,.10), transparent 60%),
+    radial-gradient(900px 520px at -20% 110%, rgba(143,169,204,.07), transparent 60%)}
+body::after{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 body.noscroll{overflow:hidden}
-a{color:var(--cyan)}
-button{font:inherit;color:inherit}
-.wrap{max-width:760px;margin:0 auto;padding:0 14px}
-
-/* ---------- header ---------- */
-.rule{height:6px;background:repeating-linear-gradient(90deg,var(--red) 0 40px,#000 40px 46px);margin-top:env(safe-area-inset-top)}
-.top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:14px 0 4px}
-.brand{min-width:0}
-.brand h1{margin:0;font:clamp(40px,13vw,62px)/0.82 var(--display);letter-spacing:2px;color:var(--lime);
-  text-shadow:3px 0 0 var(--red), -2px 0 0 var(--cyan), 0 0 22px rgba(198,255,61,.3)}
-.brand h1 span{color:var(--ink)}
-.brand p{margin:6px 0 0;color:var(--dim);font-size:12px;letter-spacing:.5px}
-.brand p b{color:var(--red);font-weight:normal}
-.tally{flex:0 0 auto;text-align:right;border:2px solid var(--line);background:var(--panel);padding:6px 10px 5px;min-width:96px;box-shadow:4px 4px 0 #000}
-.tally b{display:block;font:34px/0.9 var(--display);color:var(--amber)}
-.tally small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1px}
-.tally i{display:block;color:var(--faint);font-style:normal;font-size:10.5px;margin-top:2px}
-
-/* ---------- tabs ---------- */
-.tabs{display:flex;gap:6px;margin:10px 0 4px;position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 70%,transparent);padding:8px 0 10px}
-.tab{flex:1;background:var(--panel);border:2px solid var(--line);padding:9px 6px 7px;font:22px/1 var(--display);letter-spacing:1px;color:var(--dim);cursor:pointer}
-.tab.on{color:#000;background:var(--cyan);border-color:var(--cyan);box-shadow:3px 3px 0 var(--red)}
-.tab .count{font-size:16px;opacity:.8}
-
-/* ---------- steps & chips ---------- */
-.step{margin:14px 0 4px}
-.stephead{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
-.stephead .n{font:30px/1 var(--display);color:var(--red)}
-.stephead h2{margin:0;font:24px/1 var(--display);letter-spacing:2px}
-.stephead em{font-style:normal;color:var(--faint);font-size:11.5px}
-.grp{margin:0 0 10px}
-.grplabel{color:var(--dim);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;margin:0 0 6px}
-.chiprow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.chiprow::-webkit-scrollbar{display:none}
-.chiprow.wraprow{flex-wrap:wrap;overflow:visible}
-.chip{--c:var(--cyan);flex:0 0 auto;text-align:left;cursor:pointer;background:var(--panel);border:2px solid var(--line);padding:8px 11px 7px;min-height:44px;max-width:240px}
-.chip .cl{display:block;font-size:13.5px;white-space:nowrap}
-.chip .ct{display:block;font-size:10.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--panel));box-shadow:3px 3px 0 var(--c)}
-.chip.on .ct{color:var(--dim)}
-.chip:active{transform:translate(2px,2px)}
-.row{display:flex;gap:8px;align-items:stretch}
-.inline{display:flex;gap:8px;align-items:center;margin-top:6px}
-.inline label{color:var(--dim);font-size:12px;white-space:nowrap;min-width:92px}
-input.field{flex:1;min-width:0;background:#05040a;color:var(--lime);border:2px solid var(--line);padding:10px 11px;font:14px var(--mono);border-radius:0;outline:none}
-input.field:focus{border-color:var(--lime)}
-input.field::placeholder{color:var(--faint)}
-
-/* ---------- status ---------- */
-.status{margin:14px 0 10px;border:2px dashed var(--line);padding:10px 12px;background:rgba(17,15,28,.7);color:var(--dim);font-size:12.5px;word-break:break-word;min-height:44px;white-space:pre-line}
-.status.err{border-color:var(--red);color:#ffc9c4}
-.status.work{border-color:var(--amber);color:var(--amber)}
-.status.ok{border-color:var(--lime);color:var(--ink)}
-.status .cur{display:inline-block;width:8px;height:14px;background:currentColor;vertical-align:-2px;margin-left:3px;animation:blink 1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-.status a{font-size:11.5px}
-.meter{height:6px;background:var(--panel2);margin-top:8px;overflow:hidden}
-.meter i{display:block;height:100%;width:0;background:var(--amber);transition:width .25s}
-
-/* ---------- findings ---------- */
-.sechead{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px}
-.sechead h3{margin:0;font:24px/1 var(--display);letter-spacing:2px;color:var(--lime)}
-.sechead span{color:var(--faint);font-size:11.5px}
-.list{display:grid;gap:12px}
-.find{--c:var(--cyan);background:var(--panel);border:2px solid var(--line);border-left:6px solid var(--c);padding:11px 12px 10px;box-shadow:4px 4px 0 #000;min-width:0}
-.find.strong{--c:var(--red)} .find.medium{--c:var(--amber)} .find.weak{--c:var(--faint)}
-.fhead{display:flex;align-items:center;gap:8px}
-.fname{flex:1;min-width:0;color:var(--ink);font-size:15px;font-weight:600;overflow-wrap:anywhere}
-.fyear{font:22px/1 var(--display);color:#000;background:var(--c);padding:1px 6px 0}
-.fpath{color:var(--dim);font-size:11.5px;margin:5px 0 6px;overflow-wrap:anywhere}
-.badges{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
-.lvl{font:18px/1 var(--display);letter-spacing:1px;padding:3px 7px 1px;color:#000;background:var(--c)}
-.pill{--t:var(--dim);font-size:11px;padding:3px 7px;border:1px solid var(--t);color:var(--t)}
-.snip{margin:6px 0;padding:8px 10px;background:#05040a;border-left:2px solid var(--line);font-size:12.5px;line-height:1.45;color:#d9d3ef;overflow-wrap:anywhere}
-mark{background:none;color:var(--t,var(--lime));border-bottom:2px solid var(--t,var(--lime));font-weight:600;padding:0 1px}
-.fmeta{color:var(--faint);font-size:11px;margin:6px 0 8px}
-.facts{display:flex;gap:8px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 14px;background:var(--panel2);border:2px solid var(--line);color:var(--ink);text-decoration:none;font:20px/1 var(--display);letter-spacing:1px;cursor:pointer}
-.btn:active{transform:translate(2px,2px)}
-.btn.save{border-color:var(--lime);color:var(--lime)}
-.btn.save.saved{background:var(--lime);color:#000}
-.btn.ghost{color:var(--dim)}
-.btn.wide{display:flex;width:100%;margin:12px 0 0}
-details.quiet{margin:16px 0 0;border:2px solid var(--line);background:var(--panel)}
-details.quiet summary{cursor:pointer;padding:10px 12px;color:var(--dim);font-size:12.5px}
-.qrow{display:flex;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}
-.qrow .qn{flex:1;min-width:0;font-size:12px;color:var(--dim);overflow-wrap:anywhere}
-.qrow .qn b{color:var(--ink);font-weight:normal}
-.qrow .btn{min-height:34px;font-size:17px;padding:4px 10px}
-.empty{color:var(--dim);border:2px dashed var(--line);padding:18px;text-align:center}
-textarea.note{width:100%;margin:2px 0 8px;background:#05040a;color:var(--ink);border:2px solid var(--line);font:13px var(--mono);padding:8px;resize:vertical;border-radius:0;outline:none}
-textarea.note:focus{border-color:var(--c)}
-
-/* ---------- bottom bar ---------- */
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:linear-gradient(transparent,rgba(7,6,13,.96) 30%);padding:18px 14px calc(12px + env(safe-area-inset-bottom))}
-.bar .wrap{display:flex;gap:10px;padding:0}
-.bigbtn{flex:1;min-height:62px;border:3px solid #000;cursor:pointer;font:34px/1 var(--display);letter-spacing:4px;box-shadow:5px 5px 0 #000;background:var(--lime);color:#000}
-.bigbtn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #000}
-.bigbtn.stop{background:var(--red);color:#000}
-
-/* ---------- reader sheet ---------- */
-.sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center}
-.sheet[hidden]{display:none}
-.sheetbox{width:100%;max-width:760px;height:88vh;background:var(--panel);border:2px solid var(--cyan);border-bottom:none;display:flex;flex-direction:column;box-shadow:0 -6px 0 var(--red);padding-bottom:env(safe-area-inset-bottom)}
-.sheethead{display:flex;gap:10px;align-items:flex-start;padding:12px 12px 8px;border-bottom:2px solid var(--line)}
-.sheethead div{flex:1;min-width:0}
-.sheethead h3{margin:0;color:var(--cyan);font-size:15px;overflow-wrap:anywhere}
-.sheethead p{margin:3px 0 0;color:var(--faint);font-size:11px;overflow-wrap:anywhere}
-.x{background:none;border:2px solid var(--line);min-width:44px;min-height:44px;font:26px/1 var(--display);cursor:pointer;color:var(--ink)}
-.modes{display:flex;gap:6px;padding:8px 12px;border-bottom:2px solid var(--line);overflow-x:auto}
-.modes button{flex:0 0 auto;background:var(--panel2);border:2px solid var(--line);padding:6px 10px;font:18px/1 var(--display);cursor:pointer;color:var(--dim)}
-.modes button.on{border-color:var(--amber);color:var(--amber)}
-pre.reader{flex:1;margin:0;overflow:auto;padding:12px;background:#05040a;color:#d8ffd0;font:12.5px/1.4 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;-webkit-overflow-scrolling:touch}
-.sheetfoot{display:flex;gap:6px;padding:10px 12px;border-top:2px solid var(--line);flex-wrap:wrap}
-.sheetfoot .btn{font-size:18px;padding:6px 10px;min-height:42px}
-
-/* ---------- about ---------- */
-.about h3{font:26px/1 var(--display);color:var(--lime);letter-spacing:1px;margin:22px 0 8px}
-.about p.dim,.about li em{color:var(--dim);font-style:normal}
-.about ol,.about ul{padding-left:20px}
-.about li{margin:5px 0}
-.card{background:var(--panel);border:2px solid var(--line);padding:12px;box-shadow:4px 4px 0 #000;margin:10px 0}
-.lex{display:grid;gap:8px}
-.lex div{font-size:12px;color:var(--dim)}
-.lex b{font-weight:normal}
-
-.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--amber);color:#000;padding:9px 14px;font:21px/1 var(--display);letter-spacing:1px;box-shadow:4px 4px 0 #000;opacity:0;pointer-events:none;transition:all .2s;z-index:80;max-width:92vw;text-align:center}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+a{color:inherit}
+button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none}
+::selection{background:rgba(255,91,58,.35)}
+.wrap{max-width:780px;margin:0 auto;padding:0 18px}
+.mono{font-family:var(--mono)}
+.over{font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
 [hidden]{display:none !important}
+
+/* masthead */
+.mast{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:calc(22px + env(safe-area-inset-top)) 0 14px;border-bottom:1px solid var(--line)}
+.mast h1{margin:8px 0 0;font:italic 400 clamp(52px,15vw,84px)/.82 var(--serif);letter-spacing:-.02em}
+.mast h1 i{font-style:normal;color:var(--red)}
+.mast .sub{margin:10px 0 0;color:var(--ink2);font-size:13.5px;max-width:34ch}
+.ledger{text-align:right;flex:0 0 auto}
+.ledger b{display:block;font:400 44px/.9 var(--serif);font-variant-numeric:tabular-nums}
+.ledger span{display:block;margin-top:6px}
+.ledger small{display:block;margin-top:4px;color:var(--ink3);font:11px var(--mono)}
+
+/* tabs */
+.tabs{position:sticky;top:0;z-index:30;margin:0 -18px;padding:12px 18px 12px;background:linear-gradient(var(--bg) 72%,rgba(11,10,9,0));}
+.seg{display:flex;gap:4px;padding:4px;border:1px solid var(--line2);border-radius:999px;background:rgba(19,18,16,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.seg button{flex:1;border:0;background:none;padding:9px 6px;border-radius:999px;font:500 13px/1 var(--sans);color:var(--ink2);cursor:pointer;transition:background .25s var(--ease),color .25s}
+.seg button.on{background:var(--ink);color:#0b0a09}
+.seg .ct{font:11px var(--mono);opacity:.65;margin-left:3px}
+
+/* sections */
+.sect{margin:22px 0 0}
+.sh{display:flex;align-items:baseline;gap:12px;margin:0 0 12px}
+.sh .no{font:400 13px/1 var(--mono);color:var(--red)}
+.sh h2{margin:0;font:italic 400 30px/1 var(--serif);letter-spacing:-.01em}
+.sh em{margin-left:auto;font-style:normal;color:var(--ink3);font-size:12px}
+.lbl{margin:16px 0 8px}
+
+/* ask (ai planner) */
+.ask{position:relative;border:1px solid var(--line2);border-radius:var(--r);background:linear-gradient(180deg,var(--s2),var(--s1));padding:14px 14px 12px;margin-top:18px;overflow:hidden}
+.ask::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(120deg,rgba(168,199,255,.45),transparent 40%,transparent 60%,rgba(255,91,58,.35));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.ask .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ask .top .over{color:var(--ai)}
+.ask textarea{width:100%;min-height:52px;resize:none;border:0;outline:none;background:none;color:var(--ink);font:italic 400 21px/1.25 var(--serif);padding:2px 0}
+.ask textarea::placeholder{color:var(--ink4)}
+.ask .row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px}
+.ask .hint{color:var(--ink3);font-size:12px}
+.plan{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--ink2);font-size:13px}
+
+/* chips */
+.rail{display:flex;gap:8px;overflow-x:auto;padding:2px 18px 6px;margin:0 -18px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.rail::-webkit-scrollbar{display:none}
+.rail.wrapit{flex-wrap:wrap;overflow:visible}
+.chip{--c:var(--ink);flex:0 0 auto;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;max-width:230px;padding:9px 14px;border:1px solid var(--line2);border-radius:14px;background:var(--s1);cursor:pointer;text-align:left;transition:border-color .2s,background .2s,transform .15s var(--ease)}
+.chip .cl{font:500 13.5px/1.2 var(--sans);white-space:nowrap}
+.chip .ct{font:11px/1.25 var(--mono);color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.chip:active{transform:scale(.97)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#0b0a09}
+.chip.on .ct{color:#4b463f}
+.chip.tint.on{background:color-mix(in srgb,var(--c) 16%,var(--s1));border-color:var(--c);color:var(--ink)}
+.chip.tint.on .ct{color:var(--ink2)}
+.chip .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:1px}
+.field{display:flex;align-items:center;gap:10px;border:1px solid var(--line2);border-radius:14px;background:var(--s1);padding:0 12px;min-height:46px;transition:border-color .2s}
+.field:focus-within{border-color:var(--line3)}
+.field span{color:var(--ink3);font-size:12px;white-space:nowrap}
+.field input{flex:1;min-width:0;border:0;outline:none;background:none;color:var(--ink);font:14px var(--mono);padding:12px 0}
+.field input::placeholder{color:var(--ink4)}
+.pair{display:flex;gap:8px;margin-top:10px}
+.pair .field{flex:1}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 15px;border:1px solid var(--line2);border-radius:999px;background:var(--s2);color:var(--ink);font:500 13px/1 var(--sans);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,transform .15s var(--ease)}
+.btn:hover{border-color:var(--line3)}
+.btn:active{transform:scale(.97)}
+.btn.solid{background:var(--ink);color:#0b0a09;border-color:var(--ink)}
+.btn.ai{border-color:rgba(168,199,255,.4);color:var(--ai);background:rgba(168,199,255,.06)}
+.btn.ai.solid{background:var(--ai);color:#0b0a09}
+.btn.red{border-color:rgba(255,91,58,.5);color:var(--red)}
+.btn.saved{background:var(--sage);border-color:var(--sage);color:#0b0a09}
+.btn.ghost{background:none}
+.btn.sm{min-height:34px;padding:0 12px;font-size:12px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn.block{display:flex;width:100%;margin-top:14px;min-height:48px}
+
+/* status */
+.status{margin:22px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--s1);color:var(--ink2);font-size:13px;white-space:pre-line;overflow-wrap:anywhere}
+.status.work{border-color:rgba(224,169,74,.35);color:var(--ink)}
+.status.err{border-color:rgba(255,91,58,.45);color:#ffd3c8}
+.status.ok{border-color:rgba(147,187,156,.35);color:var(--ink)}
+.status .pulse{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ochre);margin-right:8px;vertical-align:1px;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.status a{color:var(--ink3);font-size:12px}
+.meter{height:3px;border-radius:3px;background:var(--s3);margin-top:12px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--ochre);transition:width .3s var(--ease)}
+
+/* findings */
+.listhead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:30px 0 12px}
+.listhead h3{margin:0;font:italic 400 30px/1 var(--serif)}
+.listhead .over{text-align:right}
+.list{display:grid;gap:12px}
+.card{--c:var(--ink3);position:relative;border:1px solid var(--line);border-radius:var(--r);background:var(--s1);padding:16px 16px 14px;min-width:0;animation:rise .45s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.card.strong{--c:var(--red)} .card.medium{--c:var(--ochre)} .card.weak{--c:var(--ink3)}
+.card::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:2px;border-radius:2px;background:var(--c)}
+.ch{display:flex;align-items:flex-start;gap:12px}
+.ch .nm{flex:1;min-width:0}
+.fn{font:600 15.5px/1.3 var(--sans);overflow-wrap:anywhere}
+.fp{margin-top:3px;color:var(--ink3);font:11.5px/1.4 var(--mono);overflow-wrap:anywhere}
+.yr{font:400 34px/.85 var(--serif);color:var(--ink2);font-variant-numeric:tabular-nums}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
+.tag{--t:var(--ink3);display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--t) 40%,transparent);color:var(--t);font:500 11px/1.2 var(--mono);letter-spacing:.02em}
+.tag::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--t)}
+.tag.lvl{--t:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.tag.ai{--t:var(--ai)}
+.quote{margin:10px 0 0;padding:2px 0 2px 14px;border-left:1px solid var(--line2);color:var(--ink2);font:italic 400 17px/1.35 var(--serif);overflow-wrap:anywhere}
+mark{background:none;color:var(--ink);font-style:normal;font-family:var(--sans);font-size:.82em;font-weight:600;box-shadow:inset 0 -.45em 0 color-mix(in srgb,var(--t,var(--red)) 35%,transparent);padding:0 1px}
+.ainote{margin-top:12px;padding:10px 12px;border-radius:var(--r2);background:rgba(168,199,255,.06);border:1px solid rgba(168,199,255,.16);font-size:13px;color:var(--ink2)}
+.ainote b{color:var(--ai);font-weight:500}
+.meta{margin-top:12px;color:var(--ink4);font:11px var(--mono)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+details.quiet{margin-top:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--s1);overflow:hidden}
+details.quiet summary{list-style:none;cursor:pointer;padding:14px 16px;color:var(--ink2);font-size:13px}
+details.quiet summary::-webkit-details-marker{display:none}
+details.quiet summary::after{content:"+";float:right;color:var(--ink3)}
+details.quiet[open] summary::after{content:"−"}
+.qrow{display:flex;gap:8px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
+.qrow .q{flex:1;min-width:0;font-size:12.5px;color:var(--ink3);overflow-wrap:anywhere}
+.qrow .q b{color:var(--ink2);font-weight:500}
+.empty{padding:28px 18px;border:1px dashed var(--line2);border-radius:var(--r);text-align:center;color:var(--ink3)}
+.empty h4{margin:0 0 6px;font:italic 400 24px/1.1 var(--serif);color:var(--ink2)}
+.sweep{display:flex;align-items:center;gap:12px;margin-top:14px;padding:14px 16px;border:1px solid rgba(168,199,255,.22);border-radius:var(--r);background:rgba(168,199,255,.04)}
+.sweep p{flex:1;margin:0;font-size:13px;color:var(--ink2)}
+.sweep p b{color:var(--ai);font-weight:500}
+
+/* bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:16px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(11,10,9,0),rgba(11,10,9,.9) 40%)}
+.bar .wrap{display:flex;gap:10px;padding:0}
+.go{flex:1;display:flex;align-items:center;justify-content:space-between;min-height:62px;padding:0 10px 0 26px;border:0;border-radius:999px;background:var(--ink);color:#0b0a09;cursor:pointer;box-shadow:0 18px 40px -14px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.06);transition:transform .15s var(--ease),background .25s}
+.go:active{transform:scale(.98)}
+.go b{font:italic 400 30px/1 var(--serif)}
+.go small{display:block;font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#5b554c;margin-top:4px;text-align:left}
+.go .arr{width:44px;height:44px;border-radius:50%;background:#0b0a09;color:var(--ink);display:grid;place-items:center;font-size:18px}
+.go.stop{background:var(--red)}
+.go.stop small{color:#3a1208}
+
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sbox{width:100%;max-width:780px;height:92vh;height:92dvh;background:var(--s1);border:1px solid var(--line2);border-bottom:0;border-radius:24px 24px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);animation:up .35s var(--ease)}
+@keyframes up{from{transform:translateY(30px);opacity:.4}}
+.grab{width:38px;height:4px;border-radius:4px;background:var(--line3);margin:8px auto 0}
+.shd{display:flex;gap:12px;align-items:flex-start;padding:10px 18px 12px}
+.shd .nm{flex:1;min-width:0}
+.shd h3{margin:0;font:italic 400 26px/1.05 var(--serif);overflow-wrap:anywhere}
+.shd p{margin:5px 0 0;color:var(--ink3);font:11.5px var(--mono);overflow-wrap:anywhere}
+.x{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:var(--s2);cursor:pointer;font-size:18px;line-height:1}
+.modes{display:flex;gap:6px;overflow-x:auto;padding:0 18px 12px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.modes::-webkit-scrollbar{display:none}
+.modes button{flex:0 0 auto;border:1px solid var(--line2);background:none;border-radius:999px;padding:8px 13px;font:500 12px/1 var(--sans);color:var(--ink2);cursor:pointer}
+.modes button.on{background:var(--ink);color:#0b0a09;border-color:var(--ink)}
+.modes button.aim{color:var(--ai);border-color:rgba(168,199,255,.35)}
+.modes button.aim.on{background:var(--ai);color:#0b0a09}
+.modes .sep{flex:0 0 1px;background:var(--line2);margin:4px 2px}
+.pane{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+pre.reader{margin:0;padding:16px 18px 28px;color:#e6dfd2;font:12.5px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+pre.reader mark{font-family:var(--mono);font-size:1em}
+.sfoot{display:flex;gap:6px;padding:12px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+
+/* panes: brief, scrubs, trail */
+.pad{padding:18px}
+.big{font:italic 400 28px/1.15 var(--serif);margin:0 0 10px}
+.verdict{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font:500 12px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;border:1px solid}
+.v-real{color:var(--red);border-color:rgba(255,91,58,.5);background:rgba(255,91,58,.08)}
+.v-fiction,.v-roleplay,.v-satire{color:var(--mauve);border-color:rgba(189,151,207,.45);background:rgba(189,151,207,.08)}
+.v-unclear,.v-spam{color:var(--ink2);border-color:var(--line3)}
+.blk{margin:22px 0 0}
+.blk h4{margin:0 0 8px}
+.blk p{margin:0;color:var(--ink2);font-size:14px}
+.blk ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.blk li{padding:10px 12px;border:1px solid var(--line);border-radius:var(--r2);background:var(--s2);font-size:13.5px;color:var(--ink2)}
+.blk li b{color:var(--ink);font-weight:500}
+.blk li code{font:12px var(--mono);color:var(--ink)}
+.conf{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--ink3);font:11px var(--mono)}
+.conf i{flex:0 0 120px;height:3px;border-radius:3px;background:var(--s3);position:relative;overflow:hidden}
+.conf i::after{content:"";position:absolute;inset:0;width:var(--w);background:var(--ai)}
+.cost{margin-top:22px;color:var(--ink4);font:11px var(--mono)}
+.loading{display:flex;align-items:center;gap:12px;padding:30px 18px;color:var(--ink2)}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--ai);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.vers{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.vers::-webkit-scrollbar{display:none}
+.vers button{flex:0 0 auto;border:1px solid var(--line2);border-radius:10px;background:var(--s2);padding:7px 10px;font:11px/1.2 var(--mono);color:var(--ink2);cursor:pointer;text-align:left}
+.vers button.a{border-color:var(--steel);color:var(--steel)}
+.vers button.b{border-color:var(--ochre);color:var(--ochre)}
+.diffsum{display:flex;gap:14px;margin:14px 0 8px;font:12px var(--mono);color:var(--ink3)}
+.diffsum b{font-weight:500}
+.diff{margin:0;border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;font:12px/1.55 var(--mono)}
+.diff div{padding:2px 10px 2px 26px;position:relative;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink3)}
+.diff div::before{position:absolute;left:10px;top:2px}
+.diff .del{background:rgba(255,91,58,.09);color:#ffcfc4}
+.diff .del::before{content:"−";color:var(--red)}
+.diff .add{background:rgba(147,187,156,.08);color:#d3ecd8}
+.diff .add::before{content:"+";color:var(--sage)}
+.diff .gap{color:var(--ink4);text-align:center;padding:4px;font-size:11px}
+.trail{position:relative;margin-top:16px;padding-left:22px}
+.trail::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:1px;background:linear-gradient(var(--red),rgba(255,91,58,.15))}
+.hop{position:relative;margin:0 0 12px}
+.hop::before{content:"";position:absolute;left:-21px;top:16px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--red)}
+.hop.dim::before{border-color:var(--ink4)}
+.hop .card{animation:rise .4s var(--ease) both}
+.hop .why{margin:0 0 6px;color:var(--ink3);font:11.5px var(--mono)}
+
+/* settings & guide */
+.panel{border:1px solid var(--line);border-radius:var(--r);background:var(--s1);padding:16px;margin-top:14px}
+.panel h4{margin:0 0 4px;font:italic 400 24px/1.1 var(--serif)}
+.panel p{margin:6px 0 0;color:var(--ink2);font-size:13.5px}
+.panel .field{margin-top:12px}
+.panel select{flex:1;min-width:0;border:0;outline:none;background:none;color:var(--ink);font:13px var(--mono);padding:12px 0}
+.panel select option{background:var(--s1)}
+.stat{display:flex;gap:18px;margin-top:14px}
+.stat div{flex:1;padding:12px;border:1px solid var(--line);border-radius:var(--r2);background:var(--s2)}
+.stat b{display:block;font:400 28px/1 var(--serif)}
+.stat span{display:block;margin-top:6px}
+.radio{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.guide h3{margin:30px 0 10px;font:italic 400 30px/1 var(--serif)}
+.guide p,.guide li{color:var(--ink2);font-size:14.5px}
+.guide ol,.guide ul{padding-left:20px}
+.guide li{margin:7px 0}
+.guide li b,.guide p b{color:var(--ink);font-weight:500}
+.lex{display:grid;gap:10px;margin-top:10px}
+.lex div{font-size:12.5px;color:var(--ink3)}
+.lex b{font-weight:500}
+textarea.note{width:100%;margin-top:12px;min-height:64px;padding:10px 12px;border:1px solid var(--line2);border-radius:var(--r2);background:var(--bg);color:var(--ink);font:13px/1.45 var(--sans);resize:vertical;outline:none}
+textarea.note:focus{border-color:var(--line3)}
+.dots{margin-top:14px}
+.thread{padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--s1);margin-top:10px}
+.thread h5{margin:0 0 6px;font:italic 400 22px/1.1 var(--serif)}
+.thread p{margin:0;color:var(--ink2);font-size:13.5px}
+.thread .over{margin-top:10px}
+
+.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:80;max-width:90vw;padding:11px 16px;border-radius:999px;background:var(--ink);color:#0b0a09;font:500 13px/1.2 var(--sans);box-shadow:0 14px 30px -10px rgba(0,0,0,.7);transition:all .25s var(--ease);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.demo-flag{margin-top:12px;padding:8px 12px;border-radius:999px;border:1px dashed var(--ochre);color:var(--ochre);font:11px var(--mono);text-align:center}
+@media (min-width:700px){ .list{gap:14px} .card{padding:18px 20px 16px} }
+@media (prefers-reduced-motion:reduce){ *{animation:none !important;transition:none !important} }
 </style>
 </head>
 <body>
-<div class="rule"></div>
 <div class="wrap">
-  <header class="top">
-    <div class="brand">
-      <h1>DIG<span>SITE</span></h1>
-      <p>early-web document hunter · <b>reads what people left in public</b></p>
+  <header class="mast">
+    <div>
+      <div class="over">Wayback dossier · since 1996</div>
+      <h1>Dig<i>·</i>site</h1>
+      <p class="sub">Reads the files the early web forgot to hide, and finds what people said when they thought nobody was looking.</p>
     </div>
-    <div class="tally" aria-live="polite">
+    <div class="ledger" aria-live="polite">
       <b id="casecount">0</b>
-      <small>case files</small>
-      <i id="readcount">0 files read</i>
+      <span class="over">Case files</span>
+      <small id="readcount">0 read</small>
     </div>
   </header>
 
-  <nav class="tabs" role="tablist">
-    <button class="tab on" data-t="hunt" role="tab">HUNT</button>
-    <button class="tab" data-t="cases" role="tab">CASES <span class="count" id="tabcount">0</span></button>
-    <button class="tab" data-t="about" role="tab">ABOUT</button>
-  </nav>
+  <nav class="tabs"><div class="seg" role="tablist">
+    <button class="on" data-t="hunt" role="tab">Hunt</button>
+    <button data-t="cases" role="tab">Cases<span class="ct" id="tabcount">0</span></button>
+    <button data-t="guide" role="tab">Guide</button>
+    <button data-t="settings" role="tab">Settings</button>
+  </div></nav>
+  <div id="demoflag" class="demo-flag" hidden>Demo mode · sample files made up for testing, not archive data</div>
 
-  <!-- ===================== HUNT ===================== -->
+  <!-- HUNT -->
   <main id="v-hunt" class="view">
-    <section class="step">
-      <div class="stephead"><span class="n">01</span><h2>TARGET</h2><em>swipe the rows</em></div>
+    <section class="ask" id="ask">
+      <div class="top"><span class="over">Ask · plain words</span></div>
+      <textarea id="askq" rows="2" placeholder="Pages where people planned something they meant to keep quiet…"></textarea>
+      <div class="row">
+        <span class="hint" id="askhint">AI sets the target, files, signals and years for you.</span>
+        <button class="btn ai solid sm" id="askgo">Plan it</button>
+      </div>
+      <div class="plan" id="plan" hidden></div>
+    </section>
+
+    <section class="sect">
+      <div class="sh"><span class="no">01</span><h2>Where</h2><em>swipe the rows</em></div>
       <div id="grounds"></div>
-      <div class="grp">
-        <div class="grplabel">Any site you name</div>
-        <div class="row">
-          <input id="custom" class="field" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="domain or path, e.g. oldsite.com">
-          <button class="chip" data-kind="ground" data-id="custom" id="customchip"><span class="cl">Use it</span><span class="ct">domain or path</span></button>
-        </div>
+      <div class="pair">
+        <label class="field"><span>Any site</span><input id="custom" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="oldsite.com/folder"></label>
+        <button class="btn" id="customchip">Use it</button>
       </div>
     </section>
 
-    <section class="step">
-      <div class="stephead"><span class="n">02</span><h2>FILES</h2><em>what to pull from the index</em></div>
-      <div class="chiprow wraprow" id="filters"></div>
-      <div class="inline">
-        <label for="urlword">URL contains</label>
-        <input id="urlword" class="field" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="optional: plan, minutes, chat…">
-      </div>
+    <section class="sect">
+      <div class="sh"><span class="no">02</span><h2>Which files</h2><em>pulled from the index</em></div>
+      <div class="rail wrapit" id="filters"></div>
+      <label class="field" style="margin-top:8px"><span>URL has</span><input id="urlword" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="optional · plan, minutes, chat"></label>
     </section>
 
-    <section class="step">
-      <div class="stephead"><span class="n">03</span><h2>SIGNALS</h2><em>what to flag inside each file</em></div>
-      <div class="chiprow wraprow" id="themes"></div>
-      <div class="inline">
-        <label for="words">Also flag</label>
-        <input id="words" class="field" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="your own words, comma-separated">
-      </div>
+    <section class="sect">
+      <div class="sh"><span class="no">03</span><h2>What to flag</h2><em>inside each file</em></div>
+      <div class="rail wrapit" id="themes"></div>
+      <label class="field" style="margin-top:8px"><span>Also flag</span><input id="words" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="your own words, comma-separated"></label>
     </section>
 
-    <section class="step">
-      <div class="stephead"><span class="n">04</span><h2>WHEN</h2><em>capture date</em></div>
-      <div class="chiprow wraprow" id="eras"></div>
+    <section class="sect">
+      <div class="sh"><span class="no">04</span><h2>When</h2><em>capture date</em></div>
+      <div class="rail wrapit" id="eras"></div>
     </section>
 
     <div class="status" id="status"></div>
 
+    <div id="sweepbox" class="sweep" hidden>
+      <p><b>Second Sight</b> rereads this batch for coded talk that keyword lists miss, and tells real-sounding pages from fiction and role-play.</p>
+      <button class="btn ai solid sm" id="sweepgo">Run it</button>
+    </div>
+
     <div id="sigwrap" hidden>
-      <div class="sechead"><h3>FINDINGS</h3><span id="sigsub"></span></div>
+      <div class="listhead"><h3>Findings</h3><span class="over" id="sigsub"></span></div>
       <div class="list" id="signals"></div>
     </div>
-    <button class="btn wide" id="more" hidden>READ 20 MORE</button>
+    <button class="btn block" id="more" hidden>Read 20 more</button>
     <details class="quiet" id="quietwrap" hidden>
       <summary id="quietsum">Read, nothing flagged</summary>
       <div id="quiet"></div>
     </details>
   </main>
 
-  <!-- ===================== CASES ===================== -->
+  <!-- CASES -->
   <main id="v-cases" class="view" hidden>
-    <div class="facts" style="margin:6px 0 12px"><button class="btn" id="copyall">Copy all case files</button></div>
-    <div class="list" id="caselist"></div>
+    <div class="acts" style="margin-top:14px">
+      <button class="btn ai solid" id="dotsgo">Connect the dots</button>
+      <button class="btn" id="copyall">Copy all</button>
+      <button class="btn ghost" id="exportcases">Export</button>
+      <label class="btn ghost" style="position:relative;overflow:hidden">Import<input type="file" id="importcases" accept="application/json,.json" style="position:absolute;inset:0;opacity:0"></label>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="list" id="caselist" style="margin-top:16px"></div>
   </main>
 
-  <!-- ===================== ABOUT ===================== -->
-  <main id="v-about" class="view about" hidden>
-    <div class="card">
-      <p>The Wayback Machine keeps an index of <b>every file it ever saved</b> from a site, including files no page linked to: drafts, logs, notes, meeting minutes, dumps people forgot were public. DIGSITE pulls files from that index, <b>reads the first 32 KB of each one</b>, and ranks them by how much secrecy, planning, cover-up or confession language they contain. The matching passages are highlighted.</p>
+  <!-- GUIDE -->
+  <main id="v-guide" class="view guide" hidden>
+    <div class="panel" style="margin-top:18px">
+      <p style="margin:0">The Wayback Machine keeps an index of <b>every file it ever saved</b> from a site, including files no page linked to: drafts, logs, meeting minutes, chat dumps people forgot were public. Digsite pulls files from that index, <b>reads the first 32 KB of each</b>, and ranks them by how much secrecy, planning, cover-up or confession language they hold.</p>
     </div>
-    <h3>HOW TO HUNT</h3>
+    <h3>How to hunt</h3>
     <ol>
-      <li>Pick a <b>target</b>. GeoCities and the free hosts drop you in a random corner each hunt. Named sites search the whole site.</li>
-      <li>Pick which <b>files</b> to pull. <em>Leaky files</em> goes after paths named private, minutes, logs, drafts, notes, members and the like.</li>
-      <li>Pick the <b>signals</b> to flag, and add your own words.</li>
-      <li>Hit <b>HUNT</b>. It reads the 20 most promising files, then you can read 20 more at a time.</li>
-      <li><b>READ</b> opens the whole file with every hit highlighted. <b>SAVE</b> puts it in your case files with a note.</li>
+      <li>Pick <b>where</b>. GeoCities and the free hosts drop you in a random corner each time. Named sites search the whole site.</li>
+      <li>Pick <b>which files</b>. Leaky files goes after paths named private, minutes, logs, drafts, notes, members and the like.</li>
+      <li>Pick <b>what to flag</b>, and add your own words.</li>
+      <li>Tap <b>Hunt</b>. It reads the 20 most promising files. Read 20 more whenever you like.</li>
+      <li>Open a finding to read the whole file with every hit marked. <b>Save</b> keeps it in your case files with a note.</li>
     </ol>
-    <h3>READING THE SCORE</h3>
+    <h3>The new tools</h3>
     <ul>
-      <li><b style="color:var(--red)">STRONG</b>: several distinct phrases, usually across more than one theme.</li>
-      <li><b style="color:var(--amber)">MEDIUM</b>: a couple of real phrases.</li>
-      <li><b style="color:var(--dim)">WEAK</b>: single common words like "classified" or "recruit". Usually noise.</li>
-      <li>Phrases count more than single words. Your own words count extra.</li>
+      <li><b>Scrubs</b> (no AI needed): lines up every saved version of a file and shows what was deleted or changed between them. Pages that quietly lost a paragraph are often the interesting ones. With AI on, it explains what the edits hid.</li>
+      <li><b>Trail</b>: follows the links and sibling files from one find, hop by hop, like pulling a red string. Without AI it follows the most leaky-looking paths. With AI it reads each file and picks the leads worth chasing.</li>
+      <li><b>Brief</b> (AI): a case brief for one file. Is it real or fiction, what is being planned, what the code words probably mean, and where to dig next.</li>
+      <li><b>Second Sight</b> (AI): rereads a whole batch for coded or euphemistic talk that keyword lists miss.</li>
+      <li><b>Ask</b> (AI): describe the hunt in plain words and it sets everything up.</li>
+      <li><b>Connect the dots</b> (AI): reads your saved cases together and finds the threads that tie them.</li>
     </ul>
-    <h3>REALITY CHECK</h3>
-    <p class="dim">Most hits are fiction, role-play, fan pages and kids' "secret club" pages. A hit is a lead, not proof. Check the date, read the whole file, look at the other files saved in the same folder, and open other captures in the Wayback Machine.</p>
-    <h3>READ, DON'T TRACK</h3>
-    <p class="dim">This tool reads what was published. It doesn't identify or locate the people behind pages, and it's not meant for that. Many authors were teenagers then. If something looks like a real crime, take it to the people whose job that is.</p>
-    <h3>SIGNAL THEMES</h3>
+    <h3>Reading the score</h3>
+    <ul>
+      <li><b style="color:var(--red)">Strong</b>: several distinct phrases, usually across more than one theme.</li>
+      <li><b style="color:var(--ochre)">Medium</b>: a couple of real phrases.</li>
+      <li><b>Weak</b>: single common words like "classified". Usually noise.</li>
+    </ul>
+    <h3>Reality check</h3>
+    <p>Most hits are fiction, role-play, fan pages and kids' secret-club pages. A hit is a lead, not proof. The AI verdicts are a second opinion, not a fact: read the file yourself.</p>
+    <h3>Read, don't track</h3>
+    <p>Digsite reads what was published. It doesn't identify or locate the people behind pages, and the AI is told not to. Many authors were teenagers then. If something looks like a real crime, take it to the people whose job that is.</p>
+    <h3>Signal themes</h3>
     <div class="lex" id="lex"></div>
-    <p class="dim" style="margin-top:18px">Data: Internet Archive Wayback Machine. It's a nonprofit, so DIGSITE reads two files at a time.</p>
+    <p style="margin-top:22px;color:var(--ink3);font-size:12.5px">Data: Internet Archive Wayback Machine, a nonprofit, so Digsite reads two files at a time. The previous version is still at <a href="classic/">digsite/classic</a>.</p>
+  </main>
+
+  <!-- SETTINGS -->
+  <main id="v-settings" class="view" hidden>
+    <div class="panel" style="margin-top:18px">
+      <h4>AI</h4>
+      <p>Everything except Ask, Brief, Second Sight and Connect the dots works with no AI at all. AI runs through your own OpenRouter key, kept only on this device.</p>
+      <label class="field"><span>Key</span><input id="aikey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-…"></label>
+      <label class="field"><span>Model</span><select id="aimodel"></select></label>
+      <p id="modelnote" style="font-size:12px;color:var(--ink3)"></p>
+      <label class="field"><span>Monthly cap $</span><input id="aicap" type="number" min="0" step="0.5" inputmode="decimal"></label>
+      <div class="stat">
+        <div><b id="spentmo">$0.00</b><span class="over">This month</span></div>
+        <div><b id="callsmo">0</b><span class="over">AI calls</span></div>
+      </div>
+      <div class="acts"><button class="btn sm" id="aitest">Test the key</button><button class="btn sm ghost" id="aiforget">Forget key</button></div>
+    </div>
+    <div class="panel">
+      <h4>Archive route</h4>
+      <p>Digsite tries the Wayback Machine straight from your phone first. If your network or browser blocks that, it goes through your own relay on Supabase.</p>
+      <div class="radio" id="routes"></div>
+      <label class="field"><span>Relay</span><input id="relay" type="url" autocapitalize="off" spellcheck="false"></label>
+      <div class="acts"><button class="btn sm" id="routetest">Check the archive</button></div>
+      <p id="routenote" style="font-size:12.5px"></p>
+    </div>
+    <div class="panel">
+      <h4>Your data</h4>
+      <p>Case files, notes and settings live in this browser only. Export them from Cases to keep a copy.</p>
+    </div>
   </main>
 </div>
 
-<div class="bar" id="bar"><div class="wrap"><button class="bigbtn" id="hunt">HUNT ▶</button></div></div>
+<div class="bar" id="bar"><div class="wrap">
+  <button class="go" id="hunt"><span><b id="gol">Hunt</b><small id="gos">read 20 files</small></span><span class="arr" id="goa">→</span></button>
+</div></div>
 
 <div class="sheet" id="reader" hidden>
-  <div class="sheetbox" role="dialog" aria-modal="true" aria-labelledby="rd-name">
-    <div class="sheethead">
-      <div><h3 id="rd-name">file</h3><p id="rd-path"></p></div>
-      <button class="x" id="rd-close" aria-label="Close">×</button>
+  <div class="sbox" role="dialog" aria-modal="true" aria-labelledby="rd-name">
+    <div class="grab"></div>
+    <div class="shd">
+      <div class="nm"><h3 id="rd-name">file</h3><p id="rd-path"></p></div>
+      <button class="x" id="rd-close" aria-label="Close">✕</button>
     </div>
     <div class="modes" id="rd-modes">
-      <button data-m="text">TEXT</button>
-      <button data-m="page">PAGE + LINKS</button>
+      <button data-m="brief" class="aim">Brief</button>
+      <button data-m="scrubs">Scrubs</button>
+      <button data-m="trail">Trail</button>
+      <span class="sep"></span>
+      <button data-m="text">Text</button>
+      <button data-m="page">Page</button>
       <button data-m="dos">DOS</button>
-      <button data-m="strings">STRINGS</button>
-      <button data-m="next">NEXT HIT ↓</button>
+      <button data-m="strings">Strings</button>
+      <button data-m="next">Next hit ↓</button>
     </div>
-    <pre class="reader" id="rd-text"></pre>
-    <div class="sheetfoot">
-      <a class="btn" id="rd-open" href="#" target="_blank" rel="noopener">Open in Wayback</a>
-      <a class="btn ghost" id="rd-folder" href="#" target="_blank" rel="noopener">Same folder ↗</a>
-      <button class="btn" id="rd-copy">Copy</button>
-      <button class="btn save" id="rd-save">SAVE</button>
+    <div class="pane" id="rd-pane"><pre class="reader" id="rd-text"></pre></div>
+    <div class="sfoot">
+      <a class="btn sm" id="rd-open" href="#" target="_blank" rel="noopener">Open in Wayback</a>
+      <a class="btn sm ghost" id="rd-folder" href="#" target="_blank" rel="noopener">Same folder</a>
+      <button class="btn sm ghost" id="rd-copy">Copy</button>
+      <button class="btn sm" id="rd-save" style="margin-left:auto">Save</button>
     </div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
-
+<script>if (/[?&]demo\b/.test(location.search)) document.write('<script src="demo.js"><\/script>');</script>
 <script>
 (() => {
 'use strict';
-
 /* ============ helpers ============ */
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -423,32 +599,38 @@ const ERAS = [
 /* ============ signal themes ============ */
 const THEMES = {
   secrecy:    { label: 'Secrecy', color: 'var(--red)', terms: ["don't tell", 'do not tell', 'keep this secret', 'keep it secret', 'keep this between', 'between us', 'nobody knows', 'no one knows', 'no one can know', 'nobody can know', 'top secret', 'for your eyes only', 'eyes only', 'burn after reading', 'delete this', 'destroy this', 'if anyone finds', "if you're reading this", 'if you are reading this', 'not for public', 'off the record', 'need to know', 'confidential', 'secretly'] },
-  plans:      { label: 'Plans & ops', color: 'var(--amber)', terms: ['the plan', 'our plan', 'the plan is', 'phase one', 'phase two', 'phase 1', 'phase 2', 'code name', 'codename', 'code word', 'the meeting', 'next meeting', 'secret meeting', 'rendezvous', 'dead drop', 'zero hour', 'the target', 'get rid of', 'make it look like', 'no witnesses', 'the operation', 'objective', 'timeline'] },
-  coverup:    { label: 'Cover-ups', color: 'var(--cyan)', terms: ['cover up', 'cover-up', 'coverup', "they don't want you to know", 'what they don\'t want', 'the truth is', 'the real truth', 'black project', 'black budget', 'disinformation', 'men in black', 'the government knows', "they're watching", 'they are watching', 'being followed', 'wiretap', 'under surveillance', 'shredded', 'paper trail', 'whistleblower', 'leaked', 'classified', 'declassified'] },
-  confession: { label: 'Confessions', color: 'var(--violet)', terms: ['i never told', 'never told anyone', 'i have to confess', 'i confess', 'my confession', 'i did it', 'i lied', 'nobody can find out', 'no one can find out', 'my secret', 'what really happened', 'the real reason', "i'm not proud", 'i got away with', 'i regret'] },
-  groups:     { label: 'Groups & oaths', color: 'var(--lime)', terms: ['members only', 'secret society', 'inner circle', 'the order', 'the brotherhood', 'our group', 'our organization', 'initiation', 'sworn to', 'blood oath', 'the council', 'the elders', 'recruit', 'recruiting'] },
-  money:      { label: 'Money & schemes', color: 'var(--gold)', terms: ['untraceable', 'offshore', 'anonymous account', 'numbered account', 'launder', 'laundering', 'cash only', 'wire transfer', 'digital cash', 'ecash', 'e-cash', 'electronic cash', 'anonymous money', 'double spend', 'double-spending', 'remailer', 'pgp', 'crypto anarchy', 'crypto-anarchy', 'cypherpunk', 'scheme'] },
+  plans:      { label: 'Plans & ops', color: 'var(--ochre)', terms: ['the plan', 'our plan', 'the plan is', 'phase one', 'phase two', 'phase 1', 'phase 2', 'code name', 'codename', 'code word', 'the meeting', 'next meeting', 'secret meeting', 'rendezvous', 'dead drop', 'zero hour', 'the target', 'get rid of', 'make it look like', 'no witnesses', 'the operation', 'objective', 'timeline'] },
+  coverup:    { label: 'Cover-ups', color: 'var(--steel)', terms: ['cover up', 'cover-up', 'coverup', "they don't want you to know", 'what they don\'t want', 'the truth is', 'the real truth', 'black project', 'black budget', 'disinformation', 'men in black', 'the government knows', "they're watching", 'they are watching', 'being followed', 'wiretap', 'under surveillance', 'shredded', 'paper trail', 'whistleblower', 'leaked', 'classified', 'declassified'] },
+  confession: { label: 'Confessions', color: 'var(--mauve)', terms: ['i never told', 'never told anyone', 'i have to confess', 'i confess', 'my confession', 'i did it', 'i lied', 'nobody can find out', 'no one can find out', 'my secret', 'what really happened', 'the real reason', "i'm not proud", 'i got away with', 'i regret'] },
+  groups:     { label: 'Groups & oaths', color: 'var(--sage)', terms: ['members only', 'secret society', 'inner circle', 'the order', 'the brotherhood', 'our group', 'our organization', 'initiation', 'sworn to', 'blood oath', 'the council', 'the elders', 'recruit', 'recruiting'] },
+  money:      { label: 'Money & schemes', color: 'var(--brass)', terms: ['untraceable', 'offshore', 'anonymous account', 'numbered account', 'launder', 'laundering', 'cash only', 'wire transfer', 'digital cash', 'ecash', 'e-cash', 'electronic cash', 'anonymous money', 'double spend', 'double-spending', 'remailer', 'pgp', 'crypto anarchy', 'crypto-anarchy', 'cypherpunk', 'scheme'] },
 };
-const MINE = { label: 'Your words', color: 'var(--pink)' };
+const MINE = { label: 'Your words', color: 'var(--rose)' };
+
 
 /* ============ saved state ============ */
 const store = (() => { try { const k = '__dig'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return localStorage; } catch (e) { return null; } })();
 const KEY = 'digsite.v2';
+const RELAY_DEFAULT = 'https://cvvxeuloxmtttuvmispl.supabase.co/functions/v1/digsite-relay';
+const DEFAULT_MODEL = 'google/gemini-2.5-flash';
 const S = (() => {
   const d = { cases: [], reads: 0, pick: { ground: 'crypto:weidai.com', filter: 'leaky', era: 'any' },
               themes: { secrecy: true, plans: true, coverup: true, confession: true, groups: true, money: true },
-              custom: '', urlword: '', words: '' };
+              custom: '', urlword: '', words: '',
+              route: 'auto', relay: RELAY_DEFAULT,
+              ai: { key: '', model: DEFAULT_MODEL, cap: 2, spend: { month: '', usd: 0, calls: 0 } } };
   if (!store) return d;
   try {
     const j = JSON.parse(store.getItem(KEY) || 'null');
-    if (j) return Object.assign(d, j, { pick: Object.assign(d.pick, j.pick || {}), themes: Object.assign(d.themes, j.themes || {}) });
+    if (j) return Object.assign(d, j, { pick: Object.assign(d.pick, j.pick || {}), themes: Object.assign(d.themes, j.themes || {}),
+                                        ai: Object.assign(d.ai, j.ai || {}, { spend: Object.assign(d.ai.spend, (j.ai || {}).spend || {}) }) });
     const old = JSON.parse(store.getItem('digsite.v1') || 'null');   // carry over finds kept in the first version
     if (old && Array.isArray(old.stash)) d.cases = old.stash.map(s => ({ id: s.id, ts: s.ts, orig: s.orig, mime: s.mime || '', ground: s.ground || '', note: s.note || '', level: '', hits: {}, snippet: '', saved: s.kept || Date.now() }));
   } catch (e) {}
   return d;
 })();
+if (!S.relay) S.relay = RELAY_DEFAULT;
 function save() { if (!store) return; try { store.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-
 /* ============ formatting ============ */
 const cleanPath = o => o.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/:80(?=\/|$)/, '');
 function nameOf(orig) {
@@ -469,7 +651,64 @@ function folderUrl(f) {
   return `https://web.archive.org/web/*/${dir}*`;
 }
 
+
 /* ============ archive calls ============ */
+/* Two ways to reach the Wayback Machine: straight from this page, or through
+   the owner's relay on Supabase when the browser or network blocks the archive.
+   Whichever works first is remembered for the rest of the visit. */
+function softError(msg) { const e = new Error(msg); e.soft = true; return e; }
+const isTimeout = e => e && (e.name === 'TimeoutError' || e.name === 'AbortError');
+const IA_DOWN = /temporarily offline/i;
+const DOWN_MSG = 'The Internet Archive says its services are temporarily offline right now. Nothing to fix on this end: try again later.';
+let routeOk = null;
+function routeList() {
+  if (S.route === 'direct') return ['direct'];
+  if (S.route === 'relay') return ['relay'];
+  return routeOk === 'relay' ? ['relay', 'direct'] : ['direct', 'relay'];
+}
+const relayBase = () => (S.relay || RELAY_DEFAULT).trim().replace(/\?.*$/, '');
+async function archiveFetch(direct, relay, ms) {
+  let lastErr = null;
+  for (const route of routeList()) {
+    const url = route === 'direct' ? direct : relayBase() + '?' + relay;
+    let r;
+    try { r = await fetch(url, { signal: withTimeout(route === 'relay' ? ms + 15000 : ms) }); }
+    catch (e) {
+      lastErr = softError(isTimeout(e) ? 'The archive took too long to answer. It may be busy: try again, narrow the years, or pick a smaller target.'
+                                       : 'Couldn’t reach the archive from here.');
+      lastErr.net = !isTimeout(e);
+      if (isTimeout(e) && route === 'relay') break;
+      continue;
+    }
+    if (r.status === 429) throw softError('The archive says slow down. Wait a minute, then try again.');
+    if (r.status >= 500 || r.status === 403) {
+      const t = await r.clone().text().catch(() => '');
+      if (IA_DOWN.test(t)) throw softError(DOWN_MSG);
+      if (route === 'relay') { let m = ''; try { m = JSON.parse(t).error || ''; } catch (e) {} lastErr = softError(m || ('The relay answered ' + r.status + '.')); continue; }
+    }
+    routeOk = route;
+    return { r, route };
+  }
+  throw lastErr || softError('Couldn’t reach the archive.');
+}
+async function cdxText(q, ms = 30000) {
+  const { r } = await archiveFetch('https://web.archive.org/cdx/search/cdx?' + q.toString(), 'mode=cdx&' + q.toString(), ms);
+  const t = await r.text();
+  if (IA_DOWN.test(t.slice(0, 600))) throw softError(DOWN_MSG);
+  if (!r.ok) throw softError('The archive index answered ' + r.status + '.' + (r.status >= 500 ? ' It may be busy or down. Try again shortly.' : ''));
+  return t.trim();
+}
+function cdxRows(t) {
+  if (!t) return { rows: [], next: '' };
+  let rows;
+  try { rows = JSON.parse(t); } catch (e) { throw softError('The archive sent back something unreadable. Try again shortly.'); }
+  if (!Array.isArray(rows)) return { rows: [], next: '' };
+  rows = rows.slice(1);                                   // drop the header row
+  let next = '';
+  const gap = rows.findIndex(x => Array.isArray(x) && x.length === 0);
+  if (gap >= 0) { next = String((rows[gap + 1] || [])[0] || ''); rows = rows.slice(0, gap); }
+  return { rows, next };
+}
 function buildParams(g, hole) {
   const E = ERAS.find(e => e.id === S.pick.era) || ERAS[0];
   const p = new URLSearchParams();
@@ -482,7 +721,7 @@ function buildParams(g, hole) {
   return p;
 }
 /* The FILES type and URL word are checked here, in the page, not by the archive.
-   A pattern filter sent to the archive makes its index scan a whole site before it
+   A pattern filter sent to the archive makes it scan a whole site before it
    answers, which times out on big sites. Plain pages of the index come back fast. */
 function fileMatcher() {
   const F = FILTERS[S.pick.filter] || FILTERS.leaky;
@@ -494,7 +733,8 @@ function fileMatcher() {
     return (!yes || yes.test(k)) && (!no || !no.test(k)) && (!w || k.includes(w));
   };
 }
-function cdxUrl(p, asJson, resume, size) {
+const NOISE_RX = new RegExp('^(?:' + NOISE + ')$', 'i');
+function cdxQuery(p, asJson, resume, size) {
   const q = new URLSearchParams(p);
   q.set('fl', 'timestamp,original,mimetype,length');
   q.set('collapse', 'urlkey');
@@ -504,42 +744,9 @@ function cdxUrl(p, asJson, resume, size) {
     q.set('showResumeKey', 'true');
     if (resume) q.set('resumeKey', resume);
   }
-  return 'https://web.archive.org/cdx/search/cdx?' + q.toString();
+  return q;
 }
-function softError(msg) { const e = new Error(msg); e.soft = true; return e; }
-const isTimeout = e => e && (e.name === 'TimeoutError' || e.name === 'AbortError');
-
-/* one page of the index, straight from the archive */
-async function cdxPage(p, resume, size) {
-  let r;
-  try { r = await fetch(cdxUrl(p, true, resume, size), { signal: withTimeout(30000) }); }
-  catch (e) {
-    const err = softError(isTimeout(e) ? 'The archive index took too long. It may be busy: HUNT again, narrow the years, or pick a smaller target.'
-                                       : 'Couldn’t reach the archive. web.archive.org may be down or blocked on this network.');
-    err.net = !isTimeout(e);
-    throw err;
-  }
-  if (r.status === 429) throw softError('The archive says slow down (429). Wait a minute, then HUNT again.');
-  if (!r.ok) throw softError('The archive index answered ' + r.status + '.' + (r.status >= 500 ? ' It may be busy or down. Try again shortly.' : ''));
-  const t = (await r.text()).trim();
-  if (!t) return { rows: [], next: '' };
-  let rows;
-  try { rows = JSON.parse(t); } catch (e) { throw softError('The archive sent back something unreadable. Try again shortly.'); }
-  if (!Array.isArray(rows)) return { rows: [], next: '' };
-  rows = rows.slice(1);                                   // drop the header row
-  let next = '';
-  const gap = rows.findIndex(x => Array.isArray(x) && x.length === 0);
-  if (gap >= 0) { next = String((rows[gap + 1] || [])[0] || ''); rows = rows.slice(0, gap); }
-  return { rows, next };
-}
-/* the site's own relay, if it has one (the Netlify copy did); only used when the page can't reach the archive itself */
-async function relayPage(p) {
-  const q = new URLSearchParams(p); q.set('limit', '1500');
-  let r;
-  try { r = await fetch('/api/dig?' + q.toString(), { signal: withTimeout(28000) }); } catch (e) { return null; }
-  if (!(r.headers.get('content-type') || '').includes('application/json')) return null;
-  try { const j = await r.json(); return r.ok && Array.isArray(j.rows) ? j.rows : null; } catch (e) { return null; }
-}
+const cdxUrl = (p, asJson) => 'https://web.archive.org/cdx/search/cdx?' + cdxQuery(p, asJson).toString();
 let digCut = 0;   // how many index entries were looked at when the search stopped early
 async function apiDig(p) {
   const want = +p.get('limit') || 500;
@@ -552,43 +759,44 @@ async function apiDig(p) {
   let next = '', pages = 0;
   while (true) {
     let page;
-    try { page = await cdxPage(p, next, size); }
-    catch (e) {
-      if (pages === 0 && e.net) { const rows = await relayPage(p); if (rows) { take(rows); return out; } }
-      if (out.length) break;                              // keep what earlier pages found
-      throw e;
-    }
+    try { page = cdxRows(await cdxText(cdxQuery(p, true, next, size))); }
+    catch (e) { if (out.length) break; throw e; }       // keep what earlier pages found
     pages++;
     take(page.rows);
     next = page.next;
     if (out.length >= want || !next || stopFlag) break;
     if (pages >= maxPages || Date.now() - started > 45000) { digCut = pages * size; break; }
-    setStatus(`Searching the index at ${p.get('url')} … page ${pages + 1} · ${out.length} matching so far`, 'work');
+    setStatus(`Searching the index at ${p.get('url')} · page ${pages + 1} · ${out.length} matching so far`, 'work');
     await sleep(400);
   }
   return out;
 }
-function b64ToBytes(b64) { const bin = atob(b64); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+/* every distinct saved version of one file (for Scrubs) */
+async function versionsOf(orig) {
+  const q = new URLSearchParams({ url: orig, fl: 'timestamp,digest,length', collapse: 'digest', output: 'json', limit: '300' });
+  q.append('filter', 'statuscode:200');
+  const { rows } = cdxRows(await cdxText(q, 30000));
+  return rows.filter(r => Array.isArray(r) && r[0]).map(r => ({ ts: String(r[0]), digest: r[1], len: +r[2] || 0 }));
+}
+/* other files saved in the same folder (for Trail) */
+async function siblingsOf(f) {
+  const p = cleanPath(f.orig).split(/[?#]/)[0];
+  const dir = p.endsWith('/') ? p : p.slice(0, p.lastIndexOf('/') + 1);
+  if (!dir || dir.split('/').filter(Boolean).length < 1) return [];
+  const q = new URLSearchParams({ url: dir, matchType: 'prefix', fl: 'timestamp,original,mimetype,length', collapse: 'urlkey', output: 'json', limit: '400' });
+  q.append('filter', 'statuscode:200');
+  const { rows } = cdxRows(await cdxText(q, 30000));
+  return rows.filter(r => Array.isArray(r) && r[1] && !NOISE_RX.test(cleanPath(r[1]).toLowerCase()))
+             .map(r => ({ ts: String(r[0]), orig: String(r[1]), mime: r[2] || '', len: +r[3] || 0, src: 'folder' }));
+}
 async function apiPeek(f) {
-  try {
-    const r = await fetch('/api/peek?' + new URLSearchParams({ ts: f.ts, url: f.orig }), { signal: withTimeout(32000) });
-    if ((r.headers.get('content-type') || '').includes('application/json')) {
-      const j = await r.json();
-      if (!r.ok) throw softError(j.error || 'Read failed.');
-      return { bytes: b64ToBytes(j.b64 || ''), type: j.type || '', truncated: !!j.truncated };
-    }
-  } catch (e) {
-    if (e.soft) throw e;
-    if (isTimeout(e)) throw softError('The archive took too long to hand that file over.');
-  }
-  let r;
-  try { r = await fetch(`https://web.archive.org/web/${f.ts}id_/${f.orig}`, { signal: withTimeout(32000) }); }
-  catch (e) { throw softError('Couldn’t pull the file from this page.'); }
+  const ts = String(f.ts).replace(/\D/g, '').slice(0, 14);
+  const { r } = await archiveFetch(`https://web.archive.org/web/${ts}id_/${f.orig}`, 'mode=raw&' + new URLSearchParams({ ts, url: f.orig }), 32000);
+  if (r.status === 404) throw softError('The archive never saved this one.');
   if (!r.ok) throw softError('The archive answered ' + r.status + ' for that file.');
   const buf = new Uint8Array(await r.arrayBuffer());
-  return { bytes: buf.slice(0, 32768), type: r.headers.get('content-type') || '', truncated: buf.length > 32768 };
+  return { bytes: buf.slice(0, 32768), type: r.headers.get('content-type') || '', truncated: buf.length > 32768 || r.headers.get('x-truncated') === '1' };
 }
-
 /* ============ decoding ============ */
 const CP437 = 'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ ';
 function dec1252(b) { try { return new TextDecoder('windows-1252').decode(b); } catch (e) { let s = ''; for (const c of b) s += String.fromCharCode(c); return s; } }
@@ -704,38 +912,112 @@ function highlighted(str) {
   return frag;
 }
 
+
+/* ============ AI (optional, through the owner's OpenRouter key) ============ */
+const AI_URL = 'https://openrouter.ai/api/v1/chat/completions';
+const PREFERRED = ['google/gemini-2.5-flash', 'google/gemini-3-flash', 'google/gemini-2.5-flash-lite', 'deepseek/deepseek-chat', 'openai/gpt-5-mini', 'openai/gpt-4.1-mini', 'anthropic/claude-haiku-4.5', 'qwen/qwen3'];
+const aiReady = () => !!window.__DIG_DEMO_AI || !!(S.ai.key || '').trim();
+const monthKey = () => new Date().toISOString().slice(0, 7);
+function spend() { if (S.ai.spend.month !== monthKey()) S.ai.spend = { month: monthKey(), usd: 0, calls: 0 }; return S.ai.spend; }
+const RULES = `You help a hobbyist read old public web pages saved by the Internet Archive (mostly 1996-2010) and judge whether they hold people openly discussing plans, secrets, cover-ups or confessions.
+Rules:
+- Judge the content, never the people. Never try to identify, locate or profile real private individuals. Never guess anyone's real name, address, employer or identity. Refer to people only by role, or by a handle exactly as written.
+- Many authors were teenagers. Most such pages are fiction, role-play, games, jokes, satire or fan sites. Say so plainly when that is the likeliest reading.
+- Don't invent facts that aren't in the text. Mark guesses as guesses. General historical knowledge is fine if labeled as background.
+- If the text seems to describe a real crime or danger, say the right step is reporting it to the proper authorities, not investigating people.
+- Reply with one JSON object only, no prose around it.`;
+function parseJson(s) {
+  s = String(s || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
+  try { return JSON.parse(s); } catch (e) {}
+  const a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if (a >= 0 && b > a) { try { return JSON.parse(s.slice(a, b + 1)); } catch (e) {} }
+  throw softError('The AI answer came back garbled. Try again, or pick another model in Settings.');
+}
+async function ai(task, user, { maxTokens = 1400, temperature = 0.3 } = {}) {
+  if (window.__DIG_DEMO_AI) return window.__DIG_DEMO_AI(task, user);
+  if (!aiReady()) throw softError('Add your OpenRouter key in Settings to use the AI tools.');
+  const sp = spend();
+  if (+S.ai.cap > 0 && sp.usd >= +S.ai.cap) throw softError(`You've reached your $${(+S.ai.cap).toFixed(2)} AI cap for this month. Raise it in Settings, or keep hunting without AI.`);
+  const body = { model: S.ai.model || DEFAULT_MODEL, max_tokens: maxTokens, temperature,
+                 messages: [{ role: 'system', content: RULES }, { role: 'user', content: user }],
+                 response_format: { type: 'json_object' } };
+  const call = b => fetch(AI_URL, { method: 'POST', signal: withTimeout(90000),
+    headers: { 'Authorization': 'Bearer ' + S.ai.key.trim(), 'Content-Type': 'application/json', 'HTTP-Referer': location.origin + location.pathname, 'X-Title': 'Digsite' },
+    body: JSON.stringify(b) });
+  let r;
+  try { r = await call(body); } catch (e) { throw softError(isTimeout(e) ? 'The AI took too long. Try again.' : 'Couldn’t reach OpenRouter from here.'); }
+  if (!r.ok) {
+    let msg = ''; try { const j = await r.json(); msg = (j.error && (j.error.message || j.error)) || ''; } catch (e) {}
+    if (r.status === 400 && /response_format|json/i.test(String(msg))) { delete body.response_format; try { r = await call(body); } catch (e) { throw softError('Couldn’t reach OpenRouter from here.'); } }
+    if (!r.ok) {
+      if (r.status === 401) throw softError('OpenRouter didn’t accept the key. Check it in Settings.');
+      if (r.status === 402) throw softError('Your OpenRouter account is out of credit.');
+      if (r.status === 429) throw softError('The AI model is busy (rate limited). Wait a moment, or pick another model in Settings.');
+      throw softError('The AI answered ' + r.status + (msg ? ': ' + String(msg).slice(0, 160) : '.'));
+    }
+  }
+  const j = await r.json();
+  const cost = +((j.usage || {}).cost) || 0;
+  sp.usd += cost; sp.calls++; save(); renderSpend();
+  const content = (((j.choices || [])[0] || {}).message || {}).content || '';
+  return { data: parseJson(content), cost, model: j.model || body.model };
+}
+const usd = n => n < 0.01 ? (n > 0 ? '<$0.01' : '$0.00') : '$' + n.toFixed(2);
+const clip = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n) + ' …[cut]' : s; };
+function hitSummary(a) { return a && a.hits ? Object.entries(a.hits).map(([k, n]) => `${themeOf(k).label} x${n}`).join(', ') || 'none' : 'none'; }
+function linksOf(f) {
+  if (!f.raw) return [];
+  const html = dec1252(f.raw.bytes);
+  if (autoMode(f, f.raw) !== 'page') return [];
+  return pageParts(html, f.orig).links.filter(u => !NOISE_RX.test(cleanPath(u).toLowerCase()) && !/^https?:\/\/web\.archive\.org/i.test(u));
+}
+
+/* models: live list and prices from OpenRouter, cached for a day */
+let MODELS = null;
+async function loadModels() {
+  if (MODELS) return MODELS;
+  try { const c = JSON.parse(store && store.getItem('digsite.models') || 'null'); if (c && Date.now() - c.at < 864e5) return (MODELS = c.list); } catch (e) {}
+  try {
+    const r = await fetch('https://openrouter.ai/api/v1/models', { signal: withTimeout(20000) });
+    const j = await r.json();
+    const list = (j.data || []).filter(m => m && m.id && m.pricing && ((m.architecture || {}).input_modalities || ['text']).includes('text') && (m.context_length || 0) >= 32000)
+      .map(m => ({ id: m.id, name: m.name || m.id, inp: +m.pricing.prompt || 0, out: +m.pricing.completion || 0 }))
+      .filter(m => m.inp >= 0 && m.out >= 0);
+    MODELS = list;
+    if (store) try { store.setItem('digsite.models', JSON.stringify({ at: Date.now(), list })); } catch (e) {}
+  } catch (e) { MODELS = []; }
+  return MODELS;
+}
+const briefCost = m => m.inp * 6000 + m.out * 900;
+
 /* ============ pickers ============ */
 function chip(kind, id, label, tag, color, multi) {
   const on = multi ? !!S.themes[id] : S.pick[kind] === id;
   return h('button', {
-    class: 'chip' + (on ? ' on' : ''), 'data-kind': kind, 'data-id': id, 'aria-pressed': on ? 'true' : 'false',
+    class: 'chip' + (color ? ' tint' : '') + (on ? ' on' : ''), 'data-kind': kind, 'data-id': id, 'aria-pressed': on ? 'true' : 'false',
     style: color ? `--c:${color}` : null,
     onclick: () => {
       if (multi) { S.themes[id] = !S.themes[id]; save(); themesChanged(); }
       else { S.pick[kind] = id; save(); }
       syncChips();
     },
-  }, h('span', { class: 'cl', text: label }), tag ? h('span', { class: 'ct', text: tag }) : null);
+  }, h('span', { class: 'cl' }, color && multi ? h('span', { class: 'dot' }) : null, label), tag ? h('span', { class: 'ct', text: tag }) : null);
 }
 function renderPickers() {
   const gw = $('#grounds'); gw.textContent = '';
   for (const g of GROUPS) {
-    const row = h('div', { class: 'chiprow' });
+    const row = h('div', { class: 'rail' });
     for (const gr of GROUNDS.filter(x => x.group === g.id)) row.append(chip('ground', gr.id, gr.label, gr.tag));
-    gw.append(h('div', { class: 'grp' }, h('div', { class: 'grplabel', text: g.label }), row));
+    gw.append(h('div', { class: 'over lbl', text: g.label }), row);
   }
   const fw = $('#filters'); fw.textContent = '';
-  for (const [k, F] of Object.entries(FILTERS)) fw.append(chip('filter', k, F.label, F.tag, 'var(--cyan)'));
+  for (const [k, F] of Object.entries(FILTERS)) fw.append(chip('filter', k, F.label, F.tag));
   const tw = $('#themes'); tw.textContent = '';
   for (const [k, T] of Object.entries(THEMES)) tw.append(chip('theme', k, T.label, T.terms.slice(0, 2).join(' · '), T.color, true));
   const ew = $('#eras'); ew.textContent = '';
-  for (const e of ERAS) ew.append(chip('era', e.id, e.label, null, 'var(--amber)'));
+  for (const e of ERAS) ew.append(chip('era', e.id, e.label, null));
   const lex = $('#lex'); lex.textContent = '';
-  for (const T of Object.values(THEMES)) lex.append(h('div', {}, h('b', { text: T.label + ': ', style: `color:${T.color}` }), T.terms.join(' · ')));
-  $('#customchip').addEventListener('click', () => {
-    S.pick.ground = 'custom'; save(); syncChips();
-    if (!(S.custom || '').trim()) $('#custom').focus();
-  });
+  for (const T of Object.values(THEMES)) lex.append(h('div', {}, h('b', { text: T.label + '  ', style: `color:${T.color}` }), T.terms.join(' · ')));
   syncChips();
 }
 function syncChips() {
@@ -743,7 +1025,9 @@ function syncChips() {
     const on = c.dataset.kind === 'theme' ? !!S.themes[c.dataset.id] : S.pick[c.dataset.kind] === c.dataset.id;
     c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+  $('#customchip').classList.toggle('solid', S.pick.ground === 'custom');
   if (!busy) idleStatus();
+  setBar();
 }
 function currentGround() {
   if (S.pick.ground === 'custom') {
@@ -758,10 +1042,11 @@ function currentGround() {
 /* ============ status ============ */
 let lastParams = null;
 function setStatus(text, kind, opts = {}) {
-  const s = $('#status'); s.className = 'status' + (kind ? ' ' + kind : ''); s.textContent = text;
-  if (kind === 'work' || !kind) s.append(h('span', { class: 'cur' }));
+  const s = $('#status'); s.className = 'status' + (kind ? ' ' + kind : ''); s.textContent = '';
+  if (kind === 'work') s.append(h('span', { class: 'pulse' }));
+  s.append(text);
   if (opts.meter != null) s.append(h('div', { class: 'meter' }, h('i', { style: `width:${Math.round(opts.meter * 100)}%` })));
-  if (opts.raw && lastParams) s.append(document.createElement('br'), h('a', { href: cdxUrl(lastParams, false), target: '_blank', rel: 'noopener', text: 'raw index ↗' }));
+  if (opts.raw && lastParams) s.append(document.createElement('br'), h('a', { href: cdxUrl(lastParams, false), target: '_blank', rel: 'noopener', text: 'see the raw index ↗' }));
 }
 function idleStatus() {
   const g = currentGround();
@@ -769,26 +1054,33 @@ function idleStatus() {
   const E = ERAS.find(e => e.id === S.pick.era) || ERAS[0];
   const on = Object.entries(THEMES).filter(([k]) => S.themes[k]).map(([, T]) => T.label);
   const mine = myWords();
-  const where = !g ? 'type a site above' : g.rand ? g.base + '⁇ (random corner)' : g.base;
+  const where = !g ? 'type a site above' : g.rand ? g.base + '… (random corner)' : g.base;
   const sig = [...on, ...(mine.length ? [`“${mine.join('”, “')}”`] : [])];
-  setStatus(`▸ ${where} · ${F.label} · ${E.label}${(S.urlword || '').trim() ? ` · URL has “${S.urlword.trim()}”` : ''}\n▸ flagging: ${sig.length ? sig.join(', ') : 'nothing (turn on a signal)'}`, '');
+  setStatus(`${where}  ·  ${F.label}  ·  ${E.label}${(S.urlword || '').trim() ? `  ·  URL has “${S.urlword.trim()}”` : ''}\nFlagging ${sig.length ? sig.join(', ') : 'nothing yet (turn on a theme)'}`, '');
 }
 let toastTimer;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2400); }
 function copy(text, ok = 'Copied') {
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast(ok), () => toast('Copy blocked: long-press to select'));
   else toast('Copy not supported here');
 }
 function updateTally() {
   $('#casecount').textContent = S.cases.length;
-  $('#tabcount').textContent = S.cases.length;
-  $('#readcount').textContent = `${S.reads} file${S.reads === 1 ? '' : 's'} read`;
+  $('#tabcount').textContent = S.cases.length || '';
+  $('#readcount').textContent = `${S.reads.toLocaleString()} file${S.reads === 1 ? '' : 's'} read`;
 }
 
 /* ============ the hunt ============ */
 let busy = false, stopFlag = false, finds = [], queue = [], lastHole = '', lastRunAt = 0, rateLimited = false;
 const BATCH = 20;
-function setBar() { const b = $('#hunt'); b.textContent = busy ? 'STOP ■' : 'HUNT ▶'; b.classList.toggle('stop', busy); }
+function setBar() {
+  const b = $('#hunt'); if (!b) return;
+  b.classList.toggle('stop', busy);
+  $('#gol').textContent = busy ? 'Stop' : 'Hunt';
+  $('#goa').textContent = busy ? '■' : '→';
+  const g = currentGround(), F = FILTERS[S.pick.filter] || FILTERS.leaky;
+  $('#gos').textContent = busy ? 'finish the files in progress' : (g ? (g.rand ? g.label : g.label) + ' · ' + F.label : 'pick a place first');
+}
 function leakScore(orig, len) {
   const p = cleanPath(orig).toLowerCase();
   let s = 0;
@@ -805,7 +1097,7 @@ async function hunt() {
   const g = currentGround();
   if (!g) { toast('Type a site first'); $('#custom').focus(); return; }
   buildMatcher();
-  if (!M) { toast('Turn on at least one signal'); return; }
+  if (!M) { toast('Turn on at least one theme'); return; }
   const wait = 1500 - (Date.now() - lastRunAt);
   if (wait > 0) await sleep(wait);
   busy = true; stopFlag = false; rateLimited = false; setBar();
@@ -815,9 +1107,9 @@ async function hunt() {
   for (let i = 0; i < tries && !stopFlag; i++) {
     hole = holeFor(g);
     lastParams = buildParams(g, hole);
-    setStatus(i === 0 ? `Searching the index at ${hole} …` : `Nothing there. Trying another corner → ${hole} …`, 'work');
+    setStatus(i === 0 ? `Searching the index at ${hole}` : `Nothing there. Trying another corner: ${hole}`, 'work');
     try { rows = await apiDig(lastParams); err = null; }
-    catch (e) { err = e; rows = []; if (/slow down|429/i.test(e.message || '')) break; }
+    catch (e) { err = e; rows = []; if (/slow down|offline/i.test(e.message || '')) break; }
     if (rows.length) break;
     if (i < tries - 1) await sleep(700);
   }
@@ -826,7 +1118,7 @@ async function hunt() {
     busy = false; setBar();
     if (err) setStatus(err.message || 'Search failed.', 'err', { raw: true });
     else if (stopFlag) idleStatus();
-    else setStatus(g.rand ? `Came up empty ${tries} times. Hit HUNT for new corners, or switch FILES to Text & logs or Everything.`
+    else setStatus(g.rand ? `Came up empty ${tries} times. Hunt again for new corners, or switch files to Text & logs or Everything.`
                           : digCut ? `No matches in the first ${digCut.toLocaleString()} files indexed at ${g.base}. Add a folder to the target, pick a year range, or try Everything.`
                           : `No matching files saved at ${g.base}. Try Everything, Any year, or clear the URL word.`, 'err', { raw: true });
     return;
@@ -850,7 +1142,7 @@ async function readMore() {
 async function readBatch(n) {
   const batch = queue.splice(0, n);
   const total = batch.length; let done = 0;
-  const progress = () => setStatus(`Reading ${done}/${total} files from ${lastHole} · ${finds.length} found in the index`, 'work', { meter: total ? done / total : 0 });
+  const progress = () => setStatus(`Reading ${done} of ${total} files from ${lastHole}  ·  ${finds.length} found in the index`, 'work', { meter: total ? done / total : 0 });
   progress();
   const worker = async () => {
     while (batch.length && !stopFlag && !rateLimited) {
@@ -873,14 +1165,14 @@ async function readOne(f) {
     S.reads++; save(); updateTally();
   } catch (e) {
     f.state = 'error'; f.err = e.message || 'Read failed';
-    if (/429|slow down/i.test(f.err)) rateLimited = true;
+    if (/slow down/i.test(f.err)) rateLimited = true;
   }
 }
 function finishStatus() {
   const read = finds.filter(f => f.state === 'read');
-  const flagged = read.filter(f => f.a.score > 0);
+  const flagged = read.filter(isFlagged);
   const strong = flagged.filter(f => f.a.level === 'strong').length;
-  let msg = `${finds.length} files indexed at ${lastHole}. Read ${read.length}, flagged ${flagged.length}${strong ? ` (${strong} strong)` : ''}.`;
+  let msg = `${finds.length} files in the index at ${lastHole}. Read ${read.length}, flagged ${flagged.length}${strong ? `, ${strong} strong` : ''}.`;
   if (queue.length) msg += ` ${queue.length} still unread.`;
   if (rateLimited) msg += ' The archive asked us to slow down, so wait a minute before reading more.';
   else if (stopFlag) msg += ' Stopped.';
@@ -894,44 +1186,60 @@ function themesChanged() {
 
 /* ============ rendering ============ */
 const isSaved = f => S.cases.some(c => c.id === f.id);
+const isFlagged = f => f.state === 'read' && (f.a.score > 0 || (f.ai && f.ai.sinister >= 5));
+const rank = f => (f.a ? f.a.score : 0) + (f.ai ? f.ai.sinister * 1.6 - (/fiction|roleplay|satire|spam/.test(f.ai.verdict) ? 3 : 0) : 0);
 function saveCase(f) {
   if (isSaved(f)) return false;
   const a = f.a || { level: '', hits: {}, snippets: [] };
-  S.cases.push({ id: f.id, ts: f.ts, orig: f.orig, mime: f.mime, ground: f.ground, level: a.level, score: a.score || 0, hits: a.hits, snippet: (a.snippets || [])[0] || '', note: '', saved: Date.now() });
+  S.cases.push({ id: f.id, ts: f.ts, orig: f.orig, mime: f.mime, ground: f.ground, level: a.level, score: a.score || 0, hits: a.hits, snippet: (a.snippets || [])[0] || '',
+                 ai: f.ai || null, brief: f.brief ? { headline: f.brief.headline, verdict: f.brief.verdict } : null, note: '', saved: Date.now() });
   save(); updateTally(); toast('Saved to case files');
-  $$('.btn.save').forEach(b => { if (b.dataset.id === f.id) { b.classList.add('saved'); b.textContent = 'SAVED ✓'; } });
+  $$('.savebtn').forEach(b => { if (b.dataset.id === f.id) { b.classList.add('saved'); b.textContent = 'Saved'; } });
   return true;
 }
-function saveBtn(f) { const s = isSaved(f); return h('button', { class: 'btn save' + (s ? ' saved' : ''), 'data-id': f.id, onclick: () => saveCase(f) }, s ? 'SAVED ✓' : 'SAVE'); }
-function badges(a) {
-  const out = [h('span', { class: 'lvl', text: `${a.level.toUpperCase()} · ${a.score}` })];
-  for (const [k, n] of Object.entries(a.hits).sort((x, y) => y[1] - x[1])) {
-    const T = themeOf(k); out.push(h('span', { class: 'pill', style: `--t:${T.color}`, text: `${T.label} ×${n}` }));
+function saveBtn(f) { const s = isSaved(f); return h('button', { class: 'btn sm savebtn' + (s ? ' saved' : ''), 'data-id': f.id, onclick: () => saveCase(f) }, s ? 'Saved' : 'Save'); }
+const VERDICT = { real: 'Sounds real', fiction: 'Fiction', roleplay: 'Role-play', satire: 'Satire or joke', spam: 'Spam', unclear: 'Unclear' };
+function tags(a, x) {
+  const out = [];
+  if (a && a.level) out.push(h('span', { class: 'tag lvl', text: `${a.level} · ${a.score}` }));
+  if (x && x.verdict) out.push(h('span', { class: 'tag ai', text: `${VERDICT[x.verdict] || x.verdict}${x.sinister != null ? ' · ' + x.sinister + '/10' : ''}` }));
+  if (a && a.hits) for (const [k, n] of Object.entries(a.hits).sort((p, q) => q[1] - p[1])) {
+    const T = themeOf(k); if (T) out.push(h('span', { class: 'tag', style: `--t:${T.color}`, text: `${T.label} ×${n}` }));
   }
-  return h('div', { class: 'badges' }, out);
+  return out.length ? h('div', { class: 'tags' }, out) : null;
 }
-function findCard(f) {
-  const a = f.a;
-  return h('article', { class: 'find ' + a.level },
-    h('div', { class: 'fhead' }, h('span', { class: 'fname', text: nameOf(f.orig) }), h('span', { class: 'fyear', text: f.ts.slice(0, 4) })),
-    h('div', { class: 'fpath', text: cleanPath(f.orig) }),
-    badges(a),
-    a.snippets.map(s => h('div', { class: 'snip' }, highlighted(s))),
-    h('div', { class: 'fmeta', text: `${fmtDate(f.ts)} · ${f.mime || '?'} · ~${fmtSize(f.len)}` }),
-    h('div', { class: 'facts' },
-      h('button', { class: 'btn', onclick: () => openReader(f) }, 'READ'),
-      h('a', { class: 'btn', href: replayUrl(f), target: '_blank', rel: 'noopener' }, 'OPEN'),
-      saveBtn(f)));
+function aiNote(x) {
+  if (!x || (!x.note && !(x.coded || []).length)) return null;
+  return h('div', { class: 'ainote' }, h('b', { text: 'Second Sight  ' }), x.note || '',
+    (x.coded || []).length ? h('div', { style: 'margin-top:6px;font:12px var(--mono);color:var(--ink3)', text: x.coded.slice(0, 3).join('  ·  ') }) : null);
+}
+function findCard(f, extra, open) {
+  open = open || ((g, m) => openReader(g, m));
+  const a = f.a || { level: 'weak', score: 0, hits: {}, snippets: [] };
+  const lvl = a.level || (f.ai && f.ai.sinister >= 5 ? 'medium' : 'weak');
+  return h('article', { class: 'card ' + lvl },
+    h('div', { class: 'ch' }, h('div', { class: 'nm' }, h('div', { class: 'fn', text: nameOf(f.orig) }), h('div', { class: 'fp', text: cleanPath(f.orig) })), h('span', { class: 'yr', text: f.ts.slice(0, 4) })),
+    tags(a, f.ai),
+    (a.snippets || []).map(s => h('blockquote', { class: 'quote' }, highlighted(s))),
+    aiNote(f.ai),
+    h('div', { class: 'meta', text: `${fmtDate(f.ts)}  ·  ${f.mime || '?'}  ·  ~${fmtSize(f.len)}` }),
+    h('div', { class: 'acts' },
+      h('button', { class: 'btn sm solid', onclick: () => open(f) }, 'Read'),
+      h('button', { class: 'btn sm ai', onclick: () => open(f, 'brief') }, 'Brief'),
+      h('button', { class: 'btn sm', onclick: () => open(f, 'scrubs') }, 'Scrubs'),
+      h('button', { class: 'btn sm', onclick: () => open(f, 'trail') }, 'Trail'),
+      saveBtn(f)),
+    extra || null);
 }
 function quietRow(f) {
   return h('div', { class: 'qrow' },
-    h('div', { class: 'qn' }, h('b', { text: nameOf(f.orig) }), ` · ${f.ts.slice(0, 4)} · ${f.state === 'error' ? f.err : 'no flags'}`),
-    f.state === 'read' ? h('button', { class: 'btn', onclick: () => openReader(f) }, 'READ') : null,
-    h('a', { class: 'btn', href: replayUrl(f), target: '_blank', rel: 'noopener' }, 'OPEN'));
+    h('div', { class: 'q' }, h('b', { text: nameOf(f.orig) }), `  ·  ${f.ts.slice(0, 4)}  ·  ${f.state === 'error' ? f.err : 'nothing flagged'}`),
+    f.state === 'read' ? h('button', { class: 'btn sm', onclick: () => openReader(f) }, 'Read') : null,
+    h('a', { class: 'btn sm ghost', href: replayUrl(f), target: '_blank', rel: 'noopener' }, 'Open'));
 }
 function renderLists() {
-  const flagged = finds.filter(f => f.state === 'read' && f.a.score > 0).sort((a, b) => b.a.score - a.a.score);
-  const quiet = finds.filter(f => (f.state === 'read' && f.a.score === 0) || f.state === 'error');
+  const flagged = finds.filter(isFlagged).sort((a, b) => rank(b) - rank(a));
+  const quiet = finds.filter(f => (f.state === 'read' && !isFlagged(f)) || f.state === 'error');
   const sw = $('#signals'); sw.textContent = '';
   flagged.forEach(f => sw.append(findCard(f)));
   $('#sigwrap').hidden = !flagged.length;
@@ -942,122 +1250,601 @@ function renderLists() {
   $('#quietsum').textContent = `Read with nothing flagged, or unreadable (${quiet.length})`;
   const more = $('#more');
   more.hidden = busy || !queue.length;
-  more.textContent = `READ ${Math.min(BATCH, queue.length)} MORE (${queue.length} unread)`;
+  more.textContent = `Read ${Math.min(BATCH, queue.length)} more  ·  ${queue.length} unread`;
+  const unswept = finds.filter(f => f.state === 'read' && !f.ai).length;
+  $('#sweepbox').hidden = busy || !unswept || sweeping;
+  $('#sweepgo').textContent = aiReady() ? `Run it on ${Math.min(unswept, 24)}` : 'Set up AI';
+}
+
+/* ============ Second Sight: AI rereads the batch ============ */
+let sweeping = false;
+async function sweep() {
+  if (!aiReady()) { showTab('settings'); toast('Add your OpenRouter key first'); return; }
+  const todo = finds.filter(f => f.state === 'read' && !f.ai).sort((a, b) => b.lk - a.lk).slice(0, 24);
+  if (!todo.length) return;
+  sweeping = true; renderLists();
+  setStatus(`Second Sight is rereading ${todo.length} files for coded talk…`, 'work');
+  const items = todo.map((f, i) => ({ i, path: cleanPath(f.orig), year: f.ts.slice(0, 4), keyword_hits: hitSummary(f.a), excerpt: clip((f.text || '').replace(/\s+/g, ' '), 1100) }));
+  const prompt = `Here are ${items.length} files from one hunt. Keyword lists already scored them; your job is what keywords miss: euphemism, code words, insider slang, odd specifics (times, places, amounts, "the package", "our friend"), and the tone of people who think nobody is reading.
+For each file return:
+- verdict: one of real, fiction, roleplay, satire, spam, unclear ("real" means it reads like real people talking about real things, not that it's true)
+- sinister: 0-10, how much it reads like people discussing plans, secrets, cover-ups or confessions in earnest (0 = nothing, 10 = explicit)
+- coded: up to 3 strings, each "phrase → likely meaning", only for phrases that look like code or euphemism; empty if none
+- note: one plain sentence, at most 20 words, on what is going on in it
+Answer as {"items":[{"i":0,"verdict":"","sinister":0,"coded":[],"note":""}]}.
+
+FILES:
+${JSON.stringify(items)}`;
+  try {
+    const { data, cost } = await ai('sweep', prompt, { maxTokens: 2600 });
+    let n = 0, caught = 0;
+    for (const it of (data.items || [])) {
+      const f = todo[+it.i]; if (!f) continue;
+      const wasFlagged = isFlagged(f);
+      f.ai = { verdict: String(it.verdict || 'unclear').toLowerCase(), sinister: Math.max(0, Math.min(10, Math.round(+it.sinister || 0))), coded: (it.coded || []).map(String).slice(0, 3), note: String(it.note || '').slice(0, 220) };
+      n++; if (!wasFlagged && isFlagged(f)) caught++;
+    }
+    for (const f of todo) if (!f.ai) f.ai = { verdict: 'unclear', sinister: 0, coded: [], note: '' };
+    sweeping = false; renderLists();
+    setStatus(`Second Sight read ${n} files${caught ? ` and caught ${caught} the keywords missed` : ''}. Findings are re-ranked.  ·  ${usd(cost)}`, 'ok');
+  } catch (e) {
+    sweeping = false; renderLists();
+    setStatus(e.message || 'Second Sight failed.', 'err');
+  }
+}
+
+/* ============ Ask: plan a hunt in plain words ============ */
+async function planHunt() {
+  const q = $('#askq').value.trim();
+  if (!q) { $('#askq').focus(); return; }
+  if (!aiReady()) { showTab('settings'); toast('Add your OpenRouter key first'); return; }
+  const btn = $('#askgo'); btn.disabled = true; btn.textContent = 'Planning…';
+  const catalog = {
+    targets: GROUNDS.map(g => `${g.id} = ${g.label} (${g.tag})`),
+    files: Object.entries(FILTERS).map(([k, F]) => `${k} = ${F.label} (${F.tag})`),
+    eras: ERAS.map(e => `${e.id} = ${e.label}`),
+    themes: Object.entries(THEMES).map(([k, T]) => `${k} = ${T.label}`),
+  };
+  const prompt = `Turn this request into settings for a Wayback Machine file hunt.
+REQUEST: ${JSON.stringify(q)}
+CATALOG: ${JSON.stringify(catalog)}
+Pick a target id from the catalog, or, if the request names or clearly implies a specific old website that isn't listed, give it as custom_site (domain, optionally with a folder; it must be a real site you're confident existed before 2010). Pick files, era and themes from the catalog. Add up to 6 extra words or short phrases to flag inside files (words), and optionally one short word that should appear in file paths (url_word, often better left empty).
+Answer as {"target":"id or null","custom_site":"domain or null","files":"","era":"","themes":[],"words":[],"url_word":"","why":"one sentence on the plan, in plain words"}`;
+  try {
+    const { data, cost } = await ai('plan', prompt, { maxTokens: 600 });
+    const okG = GROUNDS.find(g => g.id === data.target);
+    const custom = String(data.custom_site || '').trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '');
+    if (custom && !okG) { S.custom = custom; S.pick.ground = 'custom'; $('#custom').value = custom; }
+    else if (okG) S.pick.ground = okG.id;
+    if (FILTERS[data.files]) S.pick.filter = data.files;
+    if (ERAS.find(e => e.id === data.era)) S.pick.era = data.era;
+    const th = (data.themes || []).filter(k => THEMES[k]);
+    if (th.length) for (const k of Object.keys(THEMES)) S.themes[k] = th.includes(k);
+    if (Array.isArray(data.words)) { S.words = data.words.map(String).map(w => w.replace(/,/g, ' ').trim()).filter(Boolean).slice(0, 8).join(', '); $('#words').value = S.words; }
+    S.urlword = String(data.url_word || '').trim().slice(0, 30); $('#urlword').value = S.urlword;
+    save(); buildMatcher(); syncChips();
+    const onChip = $(`.chip[data-kind="ground"][data-id="${CSS.escape(S.pick.ground)}"]`);
+    if (onChip) onChip.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    const p = $('#plan'); p.hidden = false; p.textContent = (data.why || 'Settings are in place.') + `  Tap Hunt when ready.  ·  ${usd(cost)}`;
+  } catch (e) {
+    const p = $('#plan'); p.hidden = false; p.textContent = e.message || 'Planning failed.';
+  }
+  btn.disabled = false; btn.textContent = 'Plan it';
 }
 
 /* ============ reader ============ */
-let rd = null;
-function openReader(f) {
-  rd = { f, mode: 'text', hitIdx: -1 };
+let rd = null;            // { f, mode, back: [] }
+async function ensureRaw(f) {
+  if (!f.raw) f.raw = await apiPeek(f);
+  if (!f.text) f.text = scanText(f, f.raw);
+  if (!f.a) f.a = analyze(f.text);
+  return f;
+}
+function openReader(f, mode, opts = {}) {
+  const back = opts.push && rd ? [...rd.back, rd.f] : opts.back || [];
+  rd = { f, mode: null, back, hitIdx: -1 };
   $('#reader').hidden = false; document.body.classList.add('noscroll');
   $('#rd-name').textContent = nameOf(f.orig);
-  $('#rd-path').textContent = cleanPath(f.orig) + ' · ' + fmtDate(f.ts);
+  $('#rd-path').textContent = cleanPath(f.orig) + '  ·  ' + fmtDate(f.ts) + (back.length ? '' : '');
   $('#rd-open').href = replayUrl(f);
   $('#rd-folder').href = folderUrl(f);
+  const x = $('#rd-close'); x.textContent = back.length ? '←' : '✕'; x.setAttribute('aria-label', back.length ? 'Back' : 'Close');
   syncReaderSave();
-  $$('#rd-modes button').forEach(b => b.classList.remove('on'));
-  const show = r => { if (!rd || rd.f !== f) return; f.raw = r; setMode(autoMode(f, r)); };
-  if (f.raw) show(f.raw);
-  else {
-    $('#rd-text').textContent = 'Pulling the file from the archive…';
-    apiPeek(f).then(show).catch(e => { if (rd && rd.f === f) $('#rd-text').textContent = (e.message || 'Read failed.') + '\n\nTap “Open in Wayback” to see it there instead.'; });
-  }
+  if (mode) return setMode(mode);
+  if (f.raw) return setMode(autoMode(f, f.raw));
+  paneText('Pulling the file from the archive…');
+  ensureRaw(f).then(() => { if (rd && rd.f === f && !rd.mode) setMode(autoMode(f, f.raw)); })
+    .catch(e => { if (rd && rd.f === f) paneText((e.message || 'Read failed.') + '\n\nTap “Open in Wayback” to see it there instead.'); });
 }
+function readerBack() {
+  if (!rd) return;
+  if (rd.back.length) { const back = rd.back.slice(0, -1); openReader(rd.back[rd.back.length - 1], null, { back }); return; }
+  closeReader();
+}
+function paneText(t) { const p = $('#rd-pane'); p.textContent = ''; p.append(h('pre', { class: 'reader', id: 'rd-text', text: t })); }
+function paneEl(...kids) { const p = $('#rd-pane'); p.textContent = ''; p.scrollTop = 0; const d = h('div', { class: 'pad' }, ...kids); p.append(d); return d; }
+function loading(msg) { return h('div', { class: 'loading' }, h('span', { class: 'spin' }), msg); }
 function setMode(m) {
   if (!rd) return;
   if (m === 'next') return nextHit();
   rd.mode = m; rd.hitIdx = -1;
   $$('#rd-modes button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
-  const r = rd.f.raw; if (!r) return;
-  const b = r.bytes;
-  let out = m === 'text' ? tidy(dec1252(b)) : m === 'dos' ? tidy(decDos(b)) : m === 'strings' ? strings(b) : pageText(dec1252(b), rd.f.orig);
+  if (m === 'brief') return renderBrief();
+  if (m === 'scrubs') return renderScrubs();
+  if (m === 'trail') return renderTrail();
+  const f = rd.f;
+  if (!f.raw) { paneText('Pulling the file from the archive…'); ensureRaw(f).then(() => { if (rd && rd.f === f && rd.mode === m) setMode(m); }).catch(e => { if (rd && rd.f === f) paneText(e.message || 'Read failed.'); }); return; }
+  const b = f.raw.bytes;
+  let out = m === 'text' ? tidy(dec1252(b)) : m === 'dos' ? tidy(decDos(b)) : m === 'strings' ? strings(b) : pageText(dec1252(b), f.orig);
   if (!out.trim()) out = '(Nothing readable in this view. Try another one, or open it in Wayback.)';
-  if (r.truncated) out += `\n\n— first ${Math.round(b.length / 1024)} KB shown —`;
-  const pre = $('#rd-text'); pre.textContent = ''; pre.append(highlighted(out)); pre.scrollTop = 0;
+  if (f.raw.truncated) out += `\n\n— first ${Math.round(b.length / 1024)} KB shown —`;
+  const p = $('#rd-pane'); p.textContent = ''; const pre = h('pre', { class: 'reader', id: 'rd-text' }); pre.append(highlighted(out)); p.append(pre); p.scrollTop = 0;
 }
 function nextHit() {
-  const marks = $$('#rd-text mark'); if (!marks.length) { toast('No highlighted hits in this view'); return; }
+  const marks = $$('#rd-pane mark'); if (!marks.length) { toast('No marked hits in this view'); return; }
   rd.hitIdx = (rd.hitIdx + 1) % marks.length;
   marks[rd.hitIdx].scrollIntoView({ block: 'center' });
   toast(`Hit ${rd.hitIdx + 1} of ${marks.length}`);
 }
 function syncReaderSave() {
   const b = $('#rd-save'); if (!rd) return;
-  const s = isSaved(rd.f); b.classList.toggle('saved', s); b.textContent = s ? 'SAVED ✓' : 'SAVE';
+  const s = isSaved(rd.f); b.classList.toggle('saved', s); b.textContent = s ? 'Saved' : 'Save';
 }
-function closeReader() { $('#reader').hidden = true; document.body.classList.remove('noscroll'); rd = null; }
+function closeReader() { $('#reader').hidden = true; document.body.classList.remove('noscroll'); rd = null; renderLists(); }
+function needAi(what) {
+  return h('div', {}, h('p', { class: 'big', text: what }),
+    h('p', { style: 'color:var(--ink2)', text: 'This one uses AI through your own OpenRouter key. Add it in Settings; it stays on this device.' }),
+    h('button', { class: 'btn ai solid', style: 'margin-top:14px', onclick: () => { closeReader(); showTab('settings'); } }, 'Set up AI'));
+}
+const siteOf = f => { try { return new URL(f.orig).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+function childFile(parent, orig, ts, src) {
+  const t = String(ts || parent.ts);
+  return { id: t + ' ' + orig, ts: t, orig, mime: '', len: 0, ground: parent.ground || siteOf(parent), state: 'unread', src };
+}
+
+/* ---- Brief ---- */
+async function renderBrief() {
+  const f = rd.f;
+  if (f.brief) return showBrief(f);
+  if (!aiReady()) { paneEl(needAi('A case brief for this file')); return; }
+  const go = h('button', { class: 'btn ai solid', style: 'margin-top:16px' }, 'Write the brief');
+  paneEl(h('p', { class: 'big', text: 'What is really in this file?' }),
+    h('p', { style: 'color:var(--ink2)', text: 'The AI reads the whole file and tells you if it sounds real or made up, what is being planned or hidden, what the code words probably mean, and which links or words to chase next.' }),
+    go);
+  go.addEventListener('click', () => runBrief(f));
+}
+async function runBrief(f) {
+  paneEl(loading('Reading the file and writing the brief…'));
+  try {
+    await ensureRaw(f);
+    const links = linksOf(f).slice(0, 40);
+    const prompt = `Write a case brief for this archived file.
+PATH: ${cleanPath(f.orig)}
+CAPTURED: ${fmtDate(f.ts)}
+KEYWORD HITS: ${hitSummary(f.a)}
+LINKS ON THE PAGE (numbered): ${JSON.stringify(links.map((u, i) => `${i + 1}. ${cleanPath(u)}`))}
+TEXT:
+"""
+${clip(f.text, 9000)}
+"""
+Answer as {"headline":"one line: what this file is","verdict":"real|fiction|roleplay|satire|spam|unclear","confidence":0-100,"summary":"2-3 plain sentences","whats_going_on":"what is being planned, hidden or confessed, if anything; say 'nothing of note' if so","coded":[{"phrase":"exact phrase from the text","meaning":"likely meaning, as a guess"}],"red_flags":["specific details that make it read as earnest"],"doubts":["reasons it may not be what it seems"],"background":"1-2 sentences of era or topic background, labeled as general knowledge, or empty","dig_next":[{"link":number from the list or null,"search_word":"a short word to look for in this site's file names, or null","why":"under 15 words"}]}
+Keep coded, red_flags, doubts and dig_next to at most 4 items each.`;
+    const { data, cost, model } = await ai('brief', prompt, { maxTokens: 1800 });
+    f.brief = Object.assign(data, { links, cost, model, at: Date.now() });
+    const c = S.cases.find(x => x.id === f.id); if (c) { c.brief = { headline: data.headline, verdict: data.verdict }; save(); }
+    if (rd && rd.f === f && rd.mode === 'brief') showBrief(f);
+  } catch (e) {
+    if (rd && rd.f === f && rd.mode === 'brief') { const d = paneEl(h('p', { class: 'big', text: 'No brief this time' }), h('p', { style: 'color:var(--ink2)', text: e.message || 'Something went wrong.' })); d.append(h('button', { class: 'btn ai', style: 'margin-top:14px', onclick: () => runBrief(f) }, 'Try again')); }
+  }
+}
+function showBrief(f) {
+  const B = f.brief, v = String(B.verdict || 'unclear').toLowerCase();
+  const list = (title, items, fn) => items && items.length ? h('div', { class: 'blk' }, h('h4', { class: 'over', text: title }), h('ul', {}, items.map(fn))) : null;
+  const digs = (B.dig_next || []).map(d => {
+    const n = +d.link, url = n >= 1 && B.links && B.links[n - 1];
+    const word = d.search_word && String(d.search_word).trim();
+    if (!url && !word) return null;
+    return h('li', {}, h('b', { text: url ? nameOf(url) : `Files named “${word}”` }), ' — ', d.why || '',
+      h('div', { class: 'acts', style: 'margin-top:8px' },
+        url ? h('button', { class: 'btn sm solid', onclick: () => openReader(childFile(f, url), null, { push: true }) }, 'Read it') : null,
+        word ? h('button', { class: 'btn sm', onclick: () => huntWord(f, word) }, `Hunt “${word}” on ${siteOf(f)}`) : null));
+  }).filter(Boolean);
+  paneEl(
+    h('div', { class: 'acts', style: 'margin:0 0 14px' }, h('span', { class: 'verdict v-' + v, text: VERDICT[v] || v })),
+    h('p', { class: 'big', text: B.headline || 'Case brief' }),
+    h('p', { style: 'color:var(--ink2);margin:0', text: B.summary || '' }),
+    h('div', { class: 'conf' }, h('i', { style: `--w:${Math.max(0, Math.min(100, +B.confidence || 0))}%` }), `${+B.confidence || 0}% sure of the verdict`),
+    B.whats_going_on ? h('div', { class: 'blk' }, h('h4', { class: 'over', text: 'What is going on' }), h('p', { text: B.whats_going_on })) : null,
+    list('Code words, guessed', B.coded, c => h('li', {}, h('code', { text: '“' + (c.phrase || '') + '”' }), '  →  ', c.meaning || '')),
+    list('Reads as earnest because', B.red_flags, x => h('li', { text: x })),
+    list('But maybe not, because', B.doubts, x => h('li', { text: x })),
+    B.background ? h('div', { class: 'blk' }, h('h4', { class: 'over', text: 'Background' }), h('p', { text: B.background })) : null,
+    digs.length ? h('div', { class: 'blk' }, h('h4', { class: 'over', text: 'Dig next' }), h('ul', {}, digs)) : null,
+    h('div', { class: 'cost', text: `AI opinion, not fact  ·  ${B.model || ''}  ·  ${usd(B.cost || 0)}` }),
+    h('button', { class: 'btn sm ghost', style: 'margin-top:10px', onclick: () => { f.brief = null; runBrief(f); } }, 'Write it again'));
+}
+function huntWord(f, word) {
+  const s = siteOf(f); if (!s) return;
+  S.custom = s; S.pick.ground = 'custom'; S.urlword = word; S.pick.filter = 'all';
+  $('#custom').value = s; $('#urlword').value = word; save(); syncChips();
+  closeReader(); showTab('hunt'); toast(`Ready: files named “${word}” on ${s}. Tap Hunt.`);
+}
+
+/* ---- Scrubs: what changed between saved versions ---- */
+function diffLines(a, b) {
+  const n = a.length, m = b.length, W = m + 1;
+  const dp = new Uint16Array((n + 1) * W);
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    dp[i * W + j] = a[i] === b[j] ? dp[(i + 1) * W + j + 1] + 1 : Math.max(dp[(i + 1) * W + j], dp[i * W + j + 1]);
+  const ops = []; let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) { ops.push(['=', a[i]]); i++; j++; }
+    else if (dp[(i + 1) * W + j] >= dp[i * W + j + 1]) ops.push(['-', a[i++]]);
+    else ops.push(['+', b[j++]]);
+  }
+  while (i < n) ops.push(['-', a[i++]]);
+  while (j < m) ops.push(['+', b[j++]]);
+  return ops;
+}
+const linesOf = t => String(t || '').split('\n').map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 1500);
+async function versionText(f, ts) {
+  f.vtext = f.vtext || {};
+  if (f.vtext[ts] != null) return f.vtext[ts];
+  const r = await apiPeek({ ts, orig: f.orig });
+  return (f.vtext[ts] = scanText(f, r));
+}
+async function renderScrubs() {
+  const f = rd.f;
+  if (!f.versions) {
+    paneEl(loading('Finding every saved version of this file…'));
+    try { f.versions = await versionsOf(f.orig); }
+    catch (e) { if (rd && rd.f === f && rd.mode === 'scrubs') paneEl(h('p', { class: 'big', text: 'Couldn’t list the versions' }), h('p', { style: 'color:var(--ink2)', text: e.message })); return; }
+    if (!(rd && rd.f === f && rd.mode === 'scrubs')) return;
+  }
+  const V = f.versions;
+  if (V.length < 2) {
+    paneEl(h('p', { class: 'big', text: V.length ? 'Only one version was ever saved' : 'No saved versions found' }),
+      h('p', { style: 'color:var(--ink2)', text: 'The archive kept this file exactly once, so there is nothing to compare. Try Scrubs on a page that changed over the years, like a home page or a members page.' }));
+    return;
+  }
+  if (!f.cmp) f.cmp = { a: 0, b: V.length - 1, next: 'a' };
+  const C = f.cmp;
+  const vers = h('div', { class: 'vers' }, V.map((v, i) => h('button', {
+    class: i === C.a ? 'a' : i === C.b ? 'b' : '',
+    onclick: () => { if (C.next === 'a') { C.a = i; C.next = 'b'; } else { C.b = i; C.next = 'a'; } if (C.a > C.b) [C.a, C.b] = [C.b, C.a]; if (C.a === C.b) return; f.diff = null; f.scrubAi = null; renderScrubs(); },
+  }, fmtDate(v.ts), h('br'), fmtSize(v.len))));
+  const out = h('div', {}, loading('Comparing the two versions…'));
+  paneEl(h('p', { class: 'big', text: `${V.length} versions saved` }),
+    h('p', { style: 'color:var(--ink2);margin:0 0 12px;font-size:13.5px' }, 'Comparing ', h('b', { style: 'color:var(--steel);font-weight:500', text: fmtDate(V[C.a].ts) }), ' with ', h('b', { style: 'color:var(--ochre);font-weight:500', text: fmtDate(V[C.b].ts) }), `. Tap a date to move ${C.next === 'a' ? 'the first' : 'the second'} marker.`),
+    vers, out);
+  try {
+    if (!f.diff) {
+      const [ta, tb] = await Promise.all([versionText(f, V[C.a].ts), versionText(f, V[C.b].ts)]);
+      f.diff = diffLines(linesOf(ta), linesOf(tb));
+    }
+    if (!(rd && rd.f === f && rd.mode === 'scrubs')) return;
+    out.textContent = '';
+    const del = f.diff.filter(o => o[0] === '-'), add = f.diff.filter(o => o[0] === '+');
+    out.append(h('div', { class: 'diffsum' }, h('span', {}, h('b', { style: 'color:var(--red)', text: `−${del.length}` }), ' lines removed'), h('span', {}, h('b', { style: 'color:var(--sage)', text: `+${add.length}` }), ' added')));
+    if (!del.length && !add.length) { out.append(h('p', { style: 'color:var(--ink2)', text: 'The readable text is the same in both. The change was in layout or code only.' })); return; }
+    const box = h('div', { class: 'diff' });
+    const ops = f.diff; let shown = 0;
+    for (let k = 0; k < ops.length && shown < 700; k++) {
+      const [t, line] = ops[k];
+      if (t === '=') {
+        const near = (ops[k - 1] && ops[k - 1][0] !== '=') || (ops[k + 1] && ops[k + 1][0] !== '=');
+        if (near) { box.append(h('div', { text: line })); shown++; }
+        else { let run = 0; while (k < ops.length && ops[k][0] === '=' && !((ops[k + 1] && ops[k + 1][0] !== '='))) { run++; k++; } k--; if (run) box.append(h('div', { class: 'gap', text: `· ${run} unchanged ·` })); }
+        continue;
+      }
+      const row = h('div', { class: t === '-' ? 'del' : 'add' }); row.append(highlighted(line)); box.append(row); shown++;
+    }
+    const aiBox = h('div', {});
+    out.append(aiBox, box);
+    if (f.scrubAi) showScrubAi(aiBox, f.scrubAi);
+    else aiBox.append(h('button', { class: 'btn ai solid', style: 'margin:4px 0 14px', onclick: () => runScrubAi(f, aiBox, del, add) }, aiReady() ? 'What did they hide?' : 'Set up AI to explain the edits'));
+  } catch (e) {
+    if (rd && rd.f === f && rd.mode === 'scrubs') { out.textContent = ''; out.append(h('p', { style: 'color:var(--ink2)', text: e.message || 'Couldn’t compare.' })); }
+  }
+}
+async function runScrubAi(f, box, del, add) {
+  if (!aiReady()) { closeReader(); showTab('settings'); return; }
+  box.textContent = ''; box.append(loading('Reading the edits…'));
+  const V = f.versions, C = f.cmp;
+  const prompt = `A web page was edited between two saved versions. Explain what was removed or changed and whether the removals look like someone hiding something, or just normal upkeep.
+PATH: ${cleanPath(f.orig)}
+FIRST VERSION: ${fmtDate(V[C.a].ts)}   LATER VERSION: ${fmtDate(V[C.b].ts)}
+REMOVED LINES:
+${clip(del.map(o => o[1]).join('\n'), 4500)}
+ADDED LINES:
+${clip(add.map(o => o[1]).join('\n'), 2500)}
+Answer as {"headline":"one line","what_changed":"2 plain sentences","hidden":"what the removals took off the page, if anything worth noting","significance":"low|medium|high","why":"one sentence on that rating","notable":["exact removed lines worth reading, at most 3, each under 160 characters"]}`;
+  try {
+    const { data, cost } = await ai('scrub', prompt, { maxTokens: 900 });
+    f.scrubAi = Object.assign(data, { cost });
+    if (box.isConnected) showScrubAi(box, f.scrubAi);
+  } catch (e) { box.textContent = ''; box.append(h('p', { style: 'color:var(--ink2)', text: e.message }), h('button', { class: 'btn ai sm', onclick: () => runScrubAi(f, box, del, add) }, 'Try again')); }
+}
+function showScrubAi(box, A) {
+  box.textContent = '';
+  const sig = String(A.significance || 'low').toLowerCase();
+  box.append(h('div', { class: 'ainote', style: 'margin:4px 0 14px' },
+    h('div', { style: 'display:flex;gap:8px;align-items:center;margin-bottom:6px' }, h('span', { class: 'tag ai', text: `${sig} significance` })),
+    h('div', { style: 'font:italic 400 20px/1.2 var(--serif);color:var(--ink);margin-bottom:6px', text: A.headline || '' }),
+    h('div', { text: A.what_changed || '' }),
+    A.hidden ? h('div', { style: 'margin-top:6px' }, h('b', { text: 'Taken off the page  ' }), A.hidden) : null,
+    A.why ? h('div', { style: 'margin-top:6px;color:var(--ink3)', text: A.why }) : null,
+    (A.notable || []).length ? h('div', { style: 'margin-top:8px' }, (A.notable || []).map(q => h('blockquote', { class: 'quote', style: 'font-size:15px', text: q }))) : null,
+    h('div', { class: 'cost', style: 'margin-top:8px', text: `AI opinion  ·  ${usd(A.cost || 0)}` })));
+}
+
+/* ---- Trail: pull the red string ---- */
+const trails = new Map();
+function trailOf(f) { let t = trails.get(f.id); if (!t) { t = { hops: [], seen: new Set([f.orig]), running: false, stop: false, msg: '' }; trails.set(f.id, t); } return t; }
+function urlHit(u) { if (!M) return false; M.re.lastIndex = 0; return M.re.test(cleanPath(u).replace(/[\/_.\-~]+/g, ' ')); }
+async function leadsFrom(f, t) {
+  await ensureRaw(f);
+  const out = [], seen = new Set();
+  const add = c => { const k = cleanPath(c.orig).toLowerCase(); if (seen.has(k) || t.seen.has(c.orig)) return; seen.add(k); out.push(c); };
+  for (const u of linksOf(f)) add({ ts: f.ts, orig: u, mime: '', len: 0, src: 'link' });
+  try { for (const s of await siblingsOf(f)) add(s); } catch (e) {}
+  for (const c of out) c.h = leakScore(c.orig, c.len) + (urlHit(c.orig) ? 3 : 0) + (c.src === 'folder' ? 0.5 : 0);
+  return out.sort((a, b) => b.h - a.h);
+}
+async function aiPicks(f, leads, k, t) {
+  const top = leads.slice(0, 60);
+  const prompt = `You are following a trail through an archived website, looking for pages where people talk about plans, secrets, cover-ups or confessions.
+CURRENT FILE: ${cleanPath(f.orig)} (${fmtDate(f.ts)})
+WHAT IT SAYS (excerpt):
+"""
+${clip((f.text || '').replace(/\s+/g, ' '), 2500)}
+"""
+ALREADY VISITED: ${JSON.stringify([...t.seen].slice(-20).map(cleanPath))}
+CANDIDATE LEADS (numbered; "link" = linked from the page, "folder" = saved in the same folder):
+${top.map((c, i) => `${i + 1}. [${c.src}] ${cleanPath(c.orig)}`).join('\n')}
+Pick up to ${k} leads most likely to continue the story or hold the private side of it (minutes, logs, member pages, drafts, things the text mentions by name). Skip generic pages (home, guestbook, counters, awards, webrings) unless the text points to them.
+Answer as {"picks":[{"n":1,"why":"under 12 words"}]}`;
+  const { data } = await ai('trail', prompt, { maxTokens: 500 });
+  return (data.picks || []).map(p => ({ c: top[+p.n - 1], why: String(p.why || '') })).filter(p => p.c).slice(0, k);
+}
+async function pullString(root, from) {
+  const t = trailOf(root);
+  if (t.running) { t.stop = true; t.msg = 'Stopping after this file…'; paintTrail(root); return; }
+  t.running = true; t.stop = false;
+  const useAi = aiReady();
+  let frontier = from || root, rounds = 0;
+  try {
+    while (rounds < 3 && !t.stop && t.hops.length < 14) {
+      t.msg = `Looking for leads in ${nameOf(frontier.orig)}…`; paintTrail(root);
+      const leads = await leadsFrom(frontier, t);
+      if (!leads.length) { t.msg = `No unvisited links or folder files lead out of ${nameOf(frontier.orig)}.`; break; }
+      const k = rounds === 0 ? 4 : 3;
+      let picks;
+      if (useAi) { t.msg = 'Choosing which leads to chase…'; paintTrail(root); try { picks = await aiPicks(frontier, leads, k, t); } catch (e) { t.note = e.message; picks = null; } }
+      if (!picks || !picks.length) picks = leads.slice(0, k).map(c => ({ c, why: c.src === 'folder' ? 'saved in the same folder' : 'linked from the page' }));
+      const fresh = [];
+      for (const p of picks) {
+        if (t.stop) break;
+        const f2 = childFile(frontier, p.c.orig, p.c.ts, p.c.src);
+        f2.mime = p.c.mime || ''; f2.len = p.c.len || 0;
+        t.seen.add(p.c.orig);
+        const hop = { f: f2, why: p.why, from: nameOf(frontier.orig), depth: rounds + 1 };
+        t.hops.push(hop); fresh.push(hop);
+        t.msg = `Reading ${nameOf(f2.orig)}…`; paintTrail(root);
+        await readOne(f2); paintTrail(root);
+        await sleep(350);
+      }
+      const best = fresh.filter(x => x.f.state === 'read').sort((a, b) => rank(b.f) - rank(a.f))[0];
+      if (!best || (!useAi && rank(best.f) <= 0)) { t.msg = 'The string went slack: nothing new flagged on this hop.'; break; }
+      frontier = best.f; rounds++;
+      t.msg = '';
+    }
+    if (!t.msg) t.msg = t.stop ? 'Stopped.' : 'End of this pull. Pull again from any hop to keep going.';
+  } catch (e) { t.msg = e.message || 'The trail broke off.'; }
+  t.running = false; paintTrail(root);
+}
+function paintTrail(root) { if (rd && rd.f === root && rd.mode === 'trail') renderTrail(); }
+function renderTrail() {
+  const f = rd.f, t = trailOf(f);
+  const p = $('#rd-pane'); const keep = p.scrollTop;
+  const btn = h('button', { class: 'btn ' + (t.running ? 'red' : 'solid'), onclick: () => pullString(f) }, t.running ? 'Stop' : t.hops.length ? 'Pull further' : 'Pull the string');
+  const hops = t.hops.map(hp => {
+    const g = hp.f;
+    const head = h('p', { class: 'why', text: `from ${hp.from}  ·  ${hp.why || ''}` });
+    if (g.state === 'read') {
+      const extra = h('div', { class: 'acts' }, h('button', { class: 'btn sm ghost', onclick: () => pullString(f, g) }, 'Pull from here'));
+      return h('div', { class: 'hop' + (isFlagged(g) ? '' : ' dim') }, head, findCard(g, extra, (x, m) => openReader(x, m, { push: true })));
+    }
+    return h('div', { class: 'hop dim' }, head, h('div', { class: 'card weak' }, h('div', { class: 'fn', text: nameOf(g.orig) }), h('div', { class: 'fp', text: cleanPath(g.orig) }),
+      h('div', { class: 'meta', text: g.state === 'error' ? g.err : 'reading…' })));
+  });
+  paneEl(
+    h('p', { class: 'big', text: t.hops.length ? `${t.hops.length} files down the trail` : 'Follow the red string' }),
+    t.hops.length ? null : h('p', { style: 'color:var(--ink2)', text: aiReady()
+      ? 'Digsite gathers every link on this page and every file saved in the same folder. The AI reads this file and picks the leads that continue the story, then keeps going from the strongest find, up to three hops deep.'
+      : 'Digsite gathers every link on this page and every file saved in the same folder, follows the leakiest-looking ones, and keeps going from the strongest find, up to three hops deep. With AI on, it reads the file and chooses the leads itself.' }),
+    h('div', { class: 'acts', style: 'margin-top:12px' }, btn),
+    t.msg ? h('p', { style: 'margin-top:12px;color:var(--ink3);font:12px var(--mono)' }, t.running ? h('span', { class: 'pulse' }) : null, t.msg) : null,
+    t.note ? h('p', { style: 'color:var(--ink3);font-size:12px', text: 'AI was skipped for a hop: ' + t.note }) : null,
+    hops.length ? h('div', { class: 'trail' }, hops) : null);
+  p.scrollTop = keep;
+}
 
 /* ============ case files ============ */
 function renderCases() {
   const w = $('#caselist'); w.textContent = '';
-  if (!S.cases.length) { w.append(h('p', { class: 'empty', text: 'No case files yet. Hunt, read, and hit SAVE on anything worth following up.' })); return; }
+  $('#dotsgo').hidden = S.cases.length < 2;
+  if (!S.cases.length) { w.append(h('div', { class: 'empty' }, h('h4', { text: 'No case files yet' }), 'Hunt, read, and tap Save on anything worth following up.')); return; }
   for (const c of [...S.cases].reverse()) {
-    const note = h('textarea', { class: 'note', rows: '3', placeholder: 'What is this? What should you check next?' });
+    const note = h('textarea', { class: 'note', rows: '2', placeholder: 'What is this? What should you check next?' });
     note.value = c.note || '';
     note.addEventListener('input', () => { c.note = note.value; save(); });
     let armed = false;
-    const del = h('button', { class: 'btn ghost' }, 'REMOVE');
+    const del = h('button', { class: 'btn sm ghost' }, 'Remove');
     del.addEventListener('click', () => {
-      if (!armed) { armed = true; del.textContent = 'TAP AGAIN'; setTimeout(() => { armed = false; if (del.isConnected) del.textContent = 'REMOVE'; }, 2500); return; }
+      if (!armed) { armed = true; del.textContent = 'Tap again'; setTimeout(() => { armed = false; if (del.isConnected) del.textContent = 'Remove'; }, 2500); return; }
       S.cases = S.cases.filter(x => x.id !== c.id); save(); updateTally(); renderCases();
     });
-    const a = { level: c.level || 'weak', score: c.score || 0, hits: c.hits || {} };
-    w.append(h('article', { class: 'find ' + (c.level || '') },
-      h('div', { class: 'fhead' }, h('span', { class: 'fname', text: nameOf(c.orig) }), h('span', { class: 'fyear', text: c.ts.slice(0, 4) })),
-      h('div', { class: 'fpath', text: cleanPath(c.orig) }),
-      c.level ? badges(a) : null,
-      c.snippet ? h('div', { class: 'snip' }, highlighted(c.snippet)) : null,
-      h('div', { class: 'fmeta', text: `${fmtDate(c.ts)} · from ${c.ground || '?'} · saved ${new Date(c.saved).toLocaleDateString()}` }),
+    const a = { level: c.level || '', score: c.score || 0, hits: c.hits || {} };
+    const v = c.brief ? { verdict: c.brief.verdict } : c.ai;
+    w.append(h('article', { class: 'card ' + (c.level || 'weak') },
+      h('div', { class: 'ch' }, h('div', { class: 'nm' }, h('div', { class: 'fn', text: nameOf(c.orig) }), h('div', { class: 'fp', text: cleanPath(c.orig) })), h('span', { class: 'yr', text: c.ts.slice(0, 4) })),
+      tags(c.level ? a : null, v),
+      c.brief && c.brief.headline ? h('p', { style: 'margin:10px 0 0;font:italic 400 19px/1.25 var(--serif)', text: c.brief.headline }) : null,
+      c.snippet ? h('blockquote', { class: 'quote' }, highlighted(c.snippet)) : null,
+      h('div', { class: 'meta', text: `${fmtDate(c.ts)}  ·  from ${c.ground || '?'}  ·  saved ${new Date(c.saved).toLocaleDateString()}` }),
       note,
-      h('div', { class: 'facts' },
-        h('button', { class: 'btn', onclick: () => openReader(c) }, 'READ'),
-        h('a', { class: 'btn', href: replayUrl(c), target: '_blank', rel: 'noopener' }, 'OPEN'),
-        h('a', { class: 'btn ghost', href: folderUrl(c), target: '_blank', rel: 'noopener' }, 'FOLDER'),
-        h('button', { class: 'btn', onclick: () => copy(replayUrl(c), 'Link copied') }, 'LINK'),
+      h('div', { class: 'acts' },
+        h('button', { class: 'btn sm solid', onclick: () => openReader(c) }, 'Read'),
+        h('button', { class: 'btn sm ai', onclick: () => openReader(c, 'brief') }, 'Brief'),
+        h('button', { class: 'btn sm', onclick: () => openReader(c, 'scrubs') }, 'Scrubs'),
+        h('button', { class: 'btn sm', onclick: () => openReader(c, 'trail') }, 'Trail'),
+        h('button', { class: 'btn sm ghost', onclick: () => copy(replayUrl(c), 'Link copied') }, 'Link'),
         del)));
   }
+}
+async function connectDots() {
+  if (!aiReady()) { showTab('settings'); toast('Add your OpenRouter key first'); return; }
+  if (S.cases.length < 2) return;
+  const box = $('#dots'); box.textContent = ''; box.append(loading('Reading your case files together…'));
+  const list = S.cases.slice(-40).map((c, i) => ({ n: i + 1, path: cleanPath(c.orig), date: fmtDate(c.ts), level: c.level || '', verdict: (c.brief || c.ai || {}).verdict || '', headline: (c.brief || {}).headline || (c.ai || {}).note || '', quote: clip(c.snippet, 260), note: clip(c.note, 200) }));
+  const prompt = `These are case files a hobbyist saved while hunting the early web for people discussing plans, secrets and cover-ups. Find the threads that tie some of them together: shared code words, the same site or community, the same event, a timeline, a story that continues across files. Don't force connections; it's fine to say most are unrelated.
+CASES: ${JSON.stringify(list)}
+Answer as {"threads":[{"title":"short title","cases":[1,2],"story":"2-3 plain sentences"}],"timeline":"1-2 sentences on how the files line up in time, or empty","next":["up to 4 concrete next searches: a site plus a word to look for in file names"],"unrelated":[numbers]}`;
+  try {
+    const { data, cost } = await ai('dots', prompt, { maxTokens: 1500 });
+    const base = S.cases.slice(-40);
+    box.textContent = '';
+    const threads = (data.threads || []).filter(t => (t.cases || []).length);
+    if (!threads.length) box.append(h('div', { class: 'thread' }, h('h5', { text: 'No real threads yet' }), h('p', { text: 'These files look unrelated to each other. Save more from the same site or the same story and try again.' })));
+    for (const t of threads) box.append(h('div', { class: 'thread' }, h('h5', { text: t.title || 'Thread' }), h('p', { text: t.story || '' }),
+      h('div', { class: 'over', text: (t.cases || []).map(n => base[n - 1]).filter(Boolean).map(c => nameOf(c.orig)).join('  ·  ') })));
+    if (data.timeline) box.append(h('div', { class: 'thread' }, h('h5', { text: 'Timeline' }), h('p', { text: data.timeline })));
+    if ((data.next || []).length) box.append(h('div', { class: 'thread' }, h('h5', { text: 'Where to dig next' }), h('ul', { style: 'margin:0;padding-left:18px;color:var(--ink2);font-size:13.5px' }, data.next.map(x => h('li', { text: x })))));
+    box.append(h('div', { class: 'cost', text: `AI opinion  ·  ${usd(cost)}` }));
+  } catch (e) { box.textContent = ''; box.append(h('div', { class: 'thread' }, h('p', { text: e.message || 'That didn’t work.' }))); }
+}
+
+/* ============ settings ============ */
+function renderSpend() {
+  const sp = spend();
+  if ($('#spentmo')) { $('#spentmo').textContent = usd(sp.usd); $('#callsmo').textContent = sp.calls; }
+  const hint = $('#askhint'); if (hint) hint.textContent = aiReady() ? 'AI sets the target, files, themes and years for you.' : 'Needs your OpenRouter key, in Settings.';
+}
+async function renderSettings() {
+  $('#aikey').value = S.ai.key || '';
+  $('#aicap').value = S.ai.cap;
+  $('#relay').value = S.relay || RELAY_DEFAULT;
+  renderSpend();
+  const rw = $('#routes'); rw.textContent = '';
+  for (const [k, l, t] of [['auto', 'Automatic', 'direct, then relay'], ['direct', 'Direct only', 'no relay'], ['relay', 'Relay only', 'always via Supabase']])
+    rw.append(h('button', { class: 'chip' + (S.route === k ? ' on' : ''), onclick: () => { S.route = k; routeOk = null; save(); renderSettings(); } }, h('span', { class: 'cl', text: l }), h('span', { class: 'ct', text: t })));
+  const sel = $('#aimodel');
+  const fill = list => {
+    sel.textContent = '';
+    const cur = S.ai.model || DEFAULT_MODEL;
+    const pref = PREFERRED.map(id => list.find(m => m.id === id)).filter(Boolean);
+    const cheap = list.filter(m => !pref.includes(m)).sort((a, b) => briefCost(a) - briefCost(b)).slice(0, 80);
+    const opt = m => h('option', { value: m.id, text: `${m.name}  ·  ${usd(briefCost(m))}/brief` });
+    if (pref.length) sel.append(h('optgroup', { label: 'Good and cheap' }, pref.map(opt)));
+    if (cheap.length) sel.append(h('optgroup', { label: 'All, cheapest first' }, cheap.map(opt)));
+    if (![...sel.options].some(o => o.value === cur)) sel.prepend(h('option', { value: cur, text: cur }));
+    sel.value = cur; modelNote(list);
+  };
+  fill(MODELS || []);
+  if (!MODELS) loadModels().then(fill);
+}
+function modelNote(list) {
+  const m = (list || MODELS || []).find(x => x.id === S.ai.model);
+  $('#modelnote').textContent = m ? `About ${usd(briefCost(m))} per brief and ${usd(m.inp * 9000 + m.out * 2500)} per Second Sight run with this model. Free models work too, but they are slow and often busy.`
+                                  : 'Prices load from OpenRouter when you are online.';
+}
+async function checkArchive() {
+  const note = $('#routenote'); note.style.color = 'var(--ink2)'; note.textContent = 'Checking…';
+  const q = new URLSearchParams({ url: 'weidai.com', matchType: 'domain', limit: '3', output: 'json', fl: 'timestamp,original' });
+  const res = [];
+  for (const [name, url] of [['Direct', 'https://web.archive.org/cdx/search/cdx?' + q], ['Relay', relayBase() + '?mode=cdx&' + q]]) {
+    try {
+      const r = await fetch(url, { signal: withTimeout(30000) }); const t = await r.text();
+      res.push(`${name}: ${IA_DOWN.test(t) ? 'the archive says it is temporarily offline' : r.ok && /^\s*\[/.test(t) ? 'works' : 'answered ' + r.status}`);
+    } catch (e) { res.push(`${name}: ${isTimeout(e) ? 'too slow' : 'blocked or unreachable'}`); }
+  }
+  note.textContent = res.join('\n'); note.style.whiteSpace = 'pre-line';
 }
 
 /* ============ wiring ============ */
 function showTab(t) {
-  $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $$('.seg button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   $$('.view').forEach(v => { v.hidden = v.id !== 'v-' + t; });
   $('#bar').hidden = t !== 'hunt';
-  document.body.style.paddingBottom = t === 'hunt' ? '' : '24px';
+  document.body.style.paddingBottom = t === 'hunt' ? '' : '40px';
   if (t === 'cases') renderCases();
+  if (t === 'settings') renderSettings();
   window.scrollTo({ top: 0 });
 }
-$$('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.t)));
+$$('.seg button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.t)));
 $('#hunt').addEventListener('click', hunt);
 $('#more').addEventListener('click', readMore);
-$('#rd-close').addEventListener('click', closeReader);
+$('#sweepgo').addEventListener('click', sweep);
+$('#askgo').addEventListener('click', planHunt);
+$('#askq').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); planHunt(); } });
+$('#rd-close').addEventListener('click', readerBack);
 $('#reader').addEventListener('click', e => { if (e.target.id === 'reader') closeReader(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#reader').hidden) closeReader(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#reader').hidden) readerBack(); });
 $$('#rd-modes button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
-$('#rd-copy').addEventListener('click', () => copy($('#rd-text').textContent, 'Text copied'));
-$('#rd-save').addEventListener('click', () => { if (!rd) return; if (rd.f.a || !isSaved(rd.f)) saveCase(rd.f); syncReaderSave(); });
+$('#rd-copy').addEventListener('click', () => { const pre = $('#rd-pane'); copy(pre.innerText, 'Text copied'); });
+$('#rd-save').addEventListener('click', () => { if (!rd) return; if (rd.f.a) saveCase(rd.f); else ensureRaw(rd.f).then(() => saveCase(rd.f)).catch(() => saveCase(rd.f)); setTimeout(syncReaderSave, 50); });
+$('#customchip').addEventListener('click', () => { S.pick.ground = 'custom'; save(); syncChips(); if (!(S.custom || '').trim()) $('#custom').focus(); });
+$('#dotsgo').addEventListener('click', connectDots);
 $('#copyall').addEventListener('click', () => {
   if (!S.cases.length) { toast('No case files yet'); return; }
-  const lines = S.cases.map(c => `■ ${nameOf(c.orig)} (${fmtDate(c.ts)})${c.level ? ` [${c.level.toUpperCase()} ${c.score}]` : ''}\n  ${replayUrl(c)}${c.snippet ? `\n  "${c.snippet}"` : ''}${c.note ? `\n  NOTE: ${c.note}` : ''}`);
+  const lines = S.cases.map(c => `■ ${nameOf(c.orig)} (${fmtDate(c.ts)})${c.level ? ` [${c.level.toUpperCase()} ${c.score}]` : ''}\n  ${replayUrl(c)}${c.brief && c.brief.headline ? `\n  ${c.brief.headline}` : ''}${c.snippet ? `\n  "${c.snippet}"` : ''}${c.note ? `\n  NOTE: ${c.note}` : ''}`);
   copy(`DIGSITE case files (${S.cases.length})\n\n` + lines.join('\n\n'), 'Case files copied');
+});
+$('#exportcases').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify({ app: 'digsite', exported: new Date().toISOString(), cases: S.cases }, null, 1)], { type: 'application/json' });
+  const a = h('a', { href: URL.createObjectURL(blob), download: `digsite-cases-${new Date().toISOString().slice(0, 10)}.json` }); document.body.append(a); a.click(); a.remove();
+});
+$('#importcases').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0]; if (!file) return;
+  try {
+    const j = JSON.parse(await file.text()); const list = Array.isArray(j) ? j : j.cases;
+    let n = 0; for (const c of list || []) if (c && c.id && c.orig && c.ts && !S.cases.some(x => x.id === c.id)) { S.cases.push(c); n++; }
+    save(); updateTally(); renderCases(); toast(`Added ${n} case file${n === 1 ? '' : 's'}`);
+  } catch (err) { toast('That file isn’t a Digsite export'); }
+  e.target.value = '';
+});
+$('#aikey').addEventListener('change', e => { S.ai.key = e.target.value.trim(); save(); renderSpend(); renderLists(); });
+$('#aicap').addEventListener('change', e => { S.ai.cap = Math.max(0, +e.target.value || 0); save(); });
+$('#aimodel').addEventListener('change', e => { S.ai.model = e.target.value; save(); modelNote(); });
+$('#relay').addEventListener('change', e => { S.relay = e.target.value.trim() || RELAY_DEFAULT; routeOk = null; save(); });
+$('#routetest').addEventListener('click', checkArchive);
+$('#aiforget').addEventListener('click', () => { S.ai.key = ''; save(); renderSettings(); renderLists(); toast('Key removed from this device'); });
+$('#aitest').addEventListener('click', async () => {
+  S.ai.key = $('#aikey').value.trim(); save();
+  try { const { data, cost } = await ai('test', 'Reply with {"ok":true,"hello":"a five-word greeting for an archive hunter"}', { maxTokens: 60 }); toast(`Key works · ${data.hello || 'ok'} · ${usd(cost)}`); }
+  catch (e) { toast(e.message || 'That didn’t work'); }
 });
 const bindInput = (id, key, after) => {
   const el = $(id); el.value = S[key] || '';
-  el.addEventListener('input', () => { S[key] = el.value; save(); if (after) after(); if (!busy) idleStatus(); });
+  el.addEventListener('input', () => { S[key] = el.value; save(); if (after) after(); if (!busy) idleStatus(); setBar(); });
   el.addEventListener('keydown', e => { if (e.key === 'Enter') { el.blur(); hunt(); } });
 };
 bindInput('#custom', 'custom', () => { if (S.custom.trim()) { S.pick.ground = 'custom'; syncChips(); } });
 bindInput('#urlword', 'urlword');
 bindInput('#words', 'words', themesChanged);
 
+if (window.__DIG_DEMO) $('#demoflag').hidden = false;
 buildMatcher();
 renderPickers();
 updateTally();
+renderSpend();
 setBar();
 const onChip = $(`.chip[data-kind="ground"][data-id="${CSS.escape(S.pick.ground)}"]`);
-if (onChip && onChip.parentElement.classList.contains('chiprow')) onChip.parentElement.scrollLeft = Math.max(0, onChip.offsetLeft - 20);
+if (onChip && onChip.parentElement.classList.contains('rail')) onChip.parentElement.scrollLeft = Math.max(0, onChip.offsetLeft - 20);
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.__DIG_DEMO) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-window.__dig = { GROUNDS, FILTERS, THEMES, holeFor, buildParams, analyze, buildMatcher, leakScore, scanText, pageParts, S, get M() { return M; } };
+window.__dig = { GROUNDS, FILTERS, THEMES, holeFor, buildParams, analyze, buildMatcher, leakScore, scanText, pageParts, diffLines, S, get M() { return M; }, get finds() { return finds; }, openReader, pullString, trails, showTab };
 })();
 </script>
 </body>
